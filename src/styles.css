@@ -141,5 +141,101 @@ html { scroll-behavior: smooth; }
 }
 .luxe-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 30px 60px -30px oklch(0.82 0.13 85 / 0.35); }
 
+/* === Ultra luxury motion === */
+@keyframes aurora-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes gold-orbit {
+  0% { transform: rotate(0deg) translateX(0); }
+  100% { transform: rotate(360deg) translateX(0); }
+}
+@keyframes marquee-x {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes breathe {
+  0%,100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@keyframes tilt-soft {
+  0%,100% { transform: perspective(900px) rotateX(0) rotateY(0); }
+  50% { transform: perspective(900px) rotateX(1.5deg) rotateY(-1.5deg); }
+}
+@keyframes gold-rain {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 200px; }
+}
+
+.animate-aurora {
+  background: linear-gradient(120deg,
+    oklch(0.06 0 0) 0%,
+    oklch(0.14 0.02 80) 25%,
+    oklch(0.82 0.13 85 / 0.18) 50%,
+    oklch(0.14 0.02 80) 75%,
+    oklch(0.06 0 0) 100%);
+  background-size: 300% 300%;
+  animation: aurora-pan 18s ease-in-out infinite;
+}
+.animate-breathe { animation: breathe 6s ease-in-out infinite; }
+.animate-tilt { animation: tilt-soft 9s ease-in-out infinite; }
+.animate-marquee { animation: marquee-x 40s linear infinite; }
+.animate-orbit { animation: gold-orbit 24s linear infinite; }
+
+/* Gold foil text — luxury hero treatment */
+.text-gold-foil {
+  background:
+    linear-gradient(135deg,
+      oklch(0.55 0.08 65) 0%,
+      oklch(0.92 0.12 90) 25%,
+      oklch(0.78 0.14 80) 50%,
+      oklch(0.98 0.06 95) 75%,
+      oklch(0.55 0.08 65) 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: aurora-pan 8s ease-in-out infinite;
+  filter: drop-shadow(0 2px 12px oklch(0.82 0.13 85 / 0.35));
+}
+
+/* Etched gold underline */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(0.82 0.13 85 / 0.6), transparent);
+}
+
+/* Luxury image frame: gold corner ticks */
+.frame-luxe { position: relative; }
+.frame-luxe::before,
+.frame-luxe::after {
+  content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none;
+  border: 1px solid var(--gold); opacity: 0.85;
+  transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+}
+.frame-luxe::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.frame-luxe::after  { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+.frame-luxe:hover::before,
+.frame-luxe:hover::after { width: 36px; height: 36px; opacity: 1; }
+
+/* Magnetic CTA */
+.btn-luxe {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, oklch(0.18 0 0), oklch(0.10 0 0));
+  border: 1px solid oklch(0.82 0.13 85 / 0.4);
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.btn-luxe::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), oklch(0.82 0.13 85 / 0.35), transparent 60%);
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.btn-luxe:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 20px 50px -20px oklch(0.82 0.13 85 / 0.6); }
+.btn-luxe:hover::before { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora, .animate-breathe, .animate-tilt, .animate-marquee, .animate-orbit,
+  .animate-spin-slow, .animate-spin-slower, .shimmer-gold, .text-gold-foil { animation: none !important; }
+}
+
 
 
