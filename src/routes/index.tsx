@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategories, useProducts, useSettings } from "@/lib/queries";
 import { ProductImage } from "@/components/ProductImage";
+import { SpinningLogo } from "@/components/SpinningLogo";
 import * as Icons from "lucide-react";
 
 export const Route = createFileRoute("/")({
