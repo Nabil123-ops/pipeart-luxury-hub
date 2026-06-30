@@ -28,25 +28,27 @@ function Home() {
     <div>
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-border">
-        <div className="luxe-grad absolute inset-0" />
+        <div className="absolute inset-0 animate-aurora opacity-90" />
         <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_30%_20%,oklch(0.82_0.13_85/0.22),transparent_60%),radial-gradient(circle_at_80%_80%,oklch(0.82_0.13_85/0.12),transparent_55%)]" />
         <div className="absolute inset-0 opacity-[0.04] [background-image:linear-gradient(oklch(0.82_0.13_85)_1px,transparent_1px),linear-gradient(90deg,oklch(0.82_0.13_85)_1px,transparent_1px)] [background-size:80px_80px]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[120vh] w-[120vh] -translate-x-1/2 -translate-y-1/2 animate-orbit opacity-30 [background:conic-gradient(from_0deg,transparent_0deg,oklch(0.82_0.13_85/0.18)_60deg,transparent_120deg,transparent_360deg)] rounded-full" />
         <div className="relative mx-auto flex min-h-[90vh] max-w-7xl flex-col items-center justify-center px-6 py-32 text-center">
-          <div className="mb-10 animate-float">
+          <div className="mb-10 animate-float animate-breathe">
             <SpinningLogo size={170} />
           </div>
-          <span className="mb-6 text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipes by Fady"} · Atelier</span>
+          <span className="mb-6 animate-letter-in text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipes by Fady"} · Atelier</span>
           <h1 className="animate-fade-up font-display text-6xl leading-[1.02] sm:text-7xl md:text-8xl">
-            <span className="italic shimmer-gold drop-shadow-[0_8px_30px_rgba(212,175,55,0.45)]">Luxury Light.</span>
+            <span className="italic text-gold-foil drop-shadow-[0_8px_30px_rgba(212,175,55,0.45)]">Luxury Light.</span>
           </h1>
-          <p className="mt-8 max-w-xl animate-fade-up text-base text-muted-foreground" style={{ animationDelay: "0.15s" }}>
+          <div className="gold-rule mx-auto mt-8 w-40 animate-fade-up" style={{ animationDelay: "0.1s" }} />
+          <p className="mt-6 max-w-xl animate-fade-up text-base text-muted-foreground" style={{ animationDelay: "0.2s" }}>
             {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/shop" className="gold-sweep border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background shadow-gold-glow transition hover:bg-transparent hover:text-gold">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.35s" }}>
+            <Link to="/shop" className="btn-luxe gold-sweep border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background shadow-gold-glow transition hover:bg-transparent hover:text-gold">
               Explore the Collection
             </Link>
-            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="gold-sweep border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
+            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="btn-luxe gold-sweep border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
               Commission a Piece
             </Link>
           </div>
