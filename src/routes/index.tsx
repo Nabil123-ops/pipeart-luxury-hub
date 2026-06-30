@@ -1,29 +1,102 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCategories, useProducts, useSettings } from "@/lib/queries";
+import { ProductImage } from "@/components/ProductImage";
+import * as Icons from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Pipeart.shop — Sculpted Steel. Luxury Light." },
+      { name: "description", content: "Black-and-gold luxury pipe lighting and figurative steel sculpture. Handcrafted statement pieces, bar displays, and bespoke installations." },
     ],
   }),
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { data: cats } = useCategories();
+  const { data: featured } = useProducts({ featured: true });
+  const { data: s } = useSettings();
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div>
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="luxe-grad absolute inset-0" />
+        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_30%_20%,oklch(0.82_0.13_85/0.18),transparent_60%),radial-gradient(circle_at_80%_80%,oklch(0.82_0.13_85/0.10),transparent_55%)]" />
+        <div className="relative mx-auto flex min-h-[80vh] max-w-7xl flex-col items-center justify-center px-6 py-32 text-center">
+          <span className="mb-6 text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipeart"} · Atelier</span>
+          <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl md:text-8xl">
+            {s?.hero_title ?? "Industrial Soul."}
+            <br />
+            <span className="text-gold italic">Luxury Light.</span>
+          </h1>
+          <p className="mt-8 max-w-xl text-base text-muted-foreground">
+            {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <Link to="/shop" className="border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background transition hover:bg-transparent hover:text-gold">
+              Explore the Collection
+            </Link>
+            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
+              Commission a Piece
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORIES */}
+      <section className="mx-auto max-w-7xl px-6 py-24">
+        <div className="mb-12 flex items-end justify-between">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.4em] text-gold">Collections</span>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">Six Disciplines, One Atelier</h2>
+          </div>
+          <Link to="/shop" className="hidden text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold md:inline">View all →</Link>
+        </div>
+        <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {cats?.map((c) => {
+            const Icon = (Icons as never as Record<string, React.ComponentType<{ size?: number }>>)[c.icon ?? "Sparkles"] ?? Icons.Sparkles;
+            return (
+              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="group bg-background p-10 transition hover:bg-card">
+                <Icon size={28} />
+                <h3 className="mt-6 font-display text-2xl group-hover:text-gold">{c.name}</h3>
+                {c.description && <p className="mt-3 text-sm text-muted-foreground">{c.description}</p>}
+                <div className="mt-6 text-[11px] uppercase tracking-[0.3em] text-muted-foreground group-hover:text-gold">Discover →</div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* FEATURED */}
+      {featured && featured.length > 0 && (
+        <section className="border-t border-border bg-card">
+          <div className="mx-auto max-w-7xl px-6 py-24">
+            <span className="text-[11px] uppercase tracking-[0.4em] text-gold">Curator's Selection</span>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">Featured Works</h2>
+            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.slice(0, 8).map((p) => (
+                <Link key={p.id} to="/product/$slug" params={{ slug: p.slug }} className="group">
+                  <div className="aspect-[3/4] overflow-hidden bg-secondary">
+                    <ProductImage src={p.image_url} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                  </div>
+                  <h3 className="mt-4 font-display text-lg group-hover:text-gold">{p.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">${Number(p.price).toFixed(2)}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* CTA */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-4xl px-6 py-24 text-center">
+          <h2 className="font-display text-4xl italic text-gold">"Light is the first sculpture."</h2>
+          <p className="mt-6 text-sm uppercase tracking-[0.3em] text-muted-foreground">Bespoke commissions · Worldwide shipping · Cash on delivery</p>
+        </div>
+      </section>
     </div>
   );
 }
