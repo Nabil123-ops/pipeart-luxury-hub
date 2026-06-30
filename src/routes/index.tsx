@@ -24,19 +24,23 @@ function Home() {
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-border">
         <div className="luxe-grad absolute inset-0" />
-        <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_30%_20%,oklch(0.82_0.13_85/0.18),transparent_60%),radial-gradient(circle_at_80%_80%,oklch(0.82_0.13_85/0.10),transparent_55%)]" />
-        <div className="relative mx-auto flex min-h-[80vh] max-w-7xl flex-col items-center justify-center px-6 py-32 text-center">
-          <span className="mb-6 text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipeart"} · Atelier</span>
-          <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl md:text-8xl">
+        <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_30%_20%,oklch(0.82_0.13_85/0.22),transparent_60%),radial-gradient(circle_at_80%_80%,oklch(0.82_0.13_85/0.12),transparent_55%)]" />
+        <div className="absolute inset-0 opacity-[0.04] [background-image:linear-gradient(oklch(0.82_0.13_85)_1px,transparent_1px),linear-gradient(90deg,oklch(0.82_0.13_85)_1px,transparent_1px)] [background-size:80px_80px]" />
+        <div className="relative mx-auto flex min-h-[90vh] max-w-7xl flex-col items-center justify-center px-6 py-32 text-center">
+          <div className="mb-10 animate-float">
+            <SpinningLogo size={170} />
+          </div>
+          <span className="mb-6 text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipes by Fady"} · Atelier</span>
+          <h1 className="font-display text-5xl leading-[1.02] text-foreground sm:text-7xl md:text-8xl">
             {s?.hero_title ?? "Industrial Soul."}
             <br />
-            <span className="text-gold italic">Luxury Light.</span>
+            <span className="italic text-gold-grad">Luxury Light.</span>
           </h1>
           <p className="mt-8 max-w-xl text-base text-muted-foreground">
             {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/shop" className="border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background transition hover:bg-transparent hover:text-gold">
+            <Link to="/shop" className="border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background shadow-gold-glow transition hover:bg-transparent hover:text-gold">
               Explore the Collection
             </Link>
             <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
@@ -44,6 +48,7 @@ function Home() {
             </Link>
           </div>
         </div>
+        <div className="gold-line h-px" />
       </section>
 
       {/* CATEGORIES */}
