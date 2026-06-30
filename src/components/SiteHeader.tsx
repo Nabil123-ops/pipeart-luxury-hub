@@ -1,0 +1,70 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useCart } from "@/lib/cart";
+import { ShoppingBag, Search, Menu, X } from "lucide-react";
+import { useState } from "react";
+
+export function SiteHeader() {
+  const { count } = useCart();
+  const nav = useNavigate();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (q.trim()) nav({ to: "/shop", search: { q: q.trim() } as never });
+  };
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-5">
+        <Link to="/" className="flex items-center gap-2">
+          <span className="font-display text-2xl tracking-[0.25em] text-foreground">PIPEART</span>
+          <span className="text-gold">·</span>
+          <span className="hidden text-[10px] uppercase tracking-[0.4em] text-muted-foreground sm:inline">Shop</span>
+        </Link>
+
+        <nav className="hidden items-center gap-8 text-xs uppercase tracking-[0.25em] text-muted-foreground md:flex">
+          <Link to="/" className="hover:text-foreground">Home</Link>
+          <Link to="/shop" className="hover:text-foreground">Shop</Link>
+          <Link to="/contact" className="hover:text-foreground">Contact</Link>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <form onSubmit={onSearch} className="hidden items-center gap-2 border border-border px-3 py-2 lg:flex">
+            <Search size={14} className="text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search the collection"
+              className="w-56 bg-transparent text-xs tracking-wide outline-none placeholder:text-muted-foreground"
+            />
+          </form>
+          <Link to="/cart" className="relative flex items-center gap-2 border border-border px-3 py-2 text-xs uppercase tracking-[0.25em] hover:border-gold hover:text-gold">
+            <ShoppingBag size={14} />
+            <span className="hidden sm:inline">Bag</span>
+            {count > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-gold px-1 text-[10px] font-semibold text-background">{count}</span>
+            )}
+          </Link>
+          <button onClick={() => setOpen(!open)} className="md:hidden border border-border p-2">
+            {open ? <X size={16} /> : <Menu size={16} />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="border-t border-border bg-background md:hidden">
+          <nav className="flex flex-col px-6 py-4 text-xs uppercase tracking-[0.3em]">
+            <Link to="/" onClick={() => setOpen(false)} className="py-3">Home</Link>
+            <Link to="/shop" onClick={() => setOpen(false)} className="py-3">Shop</Link>
+            <Link to="/contact" onClick={() => setOpen(false)} className="py-3">Contact</Link>
+            <form onSubmit={(e) => { onSearch(e); setOpen(false); }} className="mt-2 flex items-center gap-2 border border-border px-3 py-2">
+              <Search size={14} className="text-muted-foreground" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="flex-1 bg-transparent text-xs outline-none" />
+            </form>
+          </nav>
+        </div>
+      )}
+      <div className="gold-line h-px" />
+    </header>
+  );
+}
