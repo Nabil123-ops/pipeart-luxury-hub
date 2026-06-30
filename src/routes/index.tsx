@@ -43,10 +43,10 @@ function Home() {
             {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/shop" className="border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background shadow-gold-glow transition hover:bg-transparent hover:text-gold">
+            <Link to="/shop" className="gold-sweep border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background shadow-gold-glow transition hover:bg-transparent hover:text-gold">
               Explore the Collection
             </Link>
-            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
+            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="gold-sweep border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
               Commission a Piece
             </Link>
           </div>
@@ -67,7 +67,7 @@ function Home() {
           {cats?.map((c) => {
             const Icon = (Icons as never as Record<string, React.ComponentType<{ size?: number }>>)[c.icon ?? "Sparkles"] ?? Icons.Sparkles;
             return (
-              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="group bg-background p-10 transition hover:bg-card">
+              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="luxe-card gold-sweep group border border-transparent bg-background p-10 transition hover:bg-card">
                 <Icon size={28} />
                 <h3 className="mt-6 font-display text-2xl group-hover:text-gold">{c.name}</h3>
                 {c.description && <p className="mt-3 text-sm text-muted-foreground">{c.description}</p>}
