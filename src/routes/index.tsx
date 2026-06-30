@@ -31,12 +31,12 @@ function Home() {
             <SpinningLogo size={170} />
           </div>
           <span className="mb-6 text-[11px] uppercase tracking-[0.5em] text-gold">{s?.brand_name ?? "Pipes by Fady"} · Atelier</span>
-          <h1 className="font-display text-5xl leading-[1.02] text-foreground sm:text-7xl md:text-8xl">
+          <h1 className="animate-fade-up font-display text-5xl leading-[1.02] text-foreground sm:text-7xl md:text-8xl">
             {s?.hero_title ?? "Industrial Soul."}
             <br />
-            <span className="italic text-gold-grad">Luxury Light.</span>
+            <span className="italic shimmer-gold">Luxury Light.</span>
           </h1>
-          <p className="mt-8 max-w-xl text-base text-muted-foreground">
+          <p className="mt-8 max-w-xl animate-fade-up text-base text-muted-foreground" style={{ animationDelay: "0.15s" }}>
             {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
