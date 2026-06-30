@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { ShoppingBag, Search, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { SpinningLogo } from "@/components/SpinningLogo";
 
 export function SiteHeader() {
   const { count } = useCart();
@@ -17,10 +18,12 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-5">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="font-display text-2xl tracking-[0.25em] text-foreground">PIPEART</span>
-          <span className="text-gold">·</span>
-          <span className="hidden text-[10px] uppercase tracking-[0.4em] text-muted-foreground sm:inline">Shop</span>
+        <Link to="/" className="flex items-center gap-3">
+          <SpinningLogo size={44} />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl tracking-[0.28em] text-gold-grad">PIPES BY FADY</span>
+            <span className="mt-1 text-[9px] uppercase tracking-[0.5em] text-muted-foreground">Industrial Atelier</span>
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-8 text-xs uppercase tracking-[0.25em] text-muted-foreground md:flex">

@@ -7,7 +7,7 @@ const cache = new Map<string, string>();
 
 export async function resolveImage(image_url: string | null | undefined): Promise<string | null> {
   if (!image_url) return null;
-  if (image_url.startsWith("http://") || image_url.startsWith("https://")) return image_url;
+  if (image_url.startsWith("http://") || image_url.startsWith("https://") || image_url.startsWith("/")) return image_url;
   if (cache.has(image_url)) return cache.get(image_url)!;
   const { data } = await supabase.storage.from("product-photos").createSignedUrl(image_url, 60 * 60 * 24 * 365);
   if (data?.signedUrl) {
