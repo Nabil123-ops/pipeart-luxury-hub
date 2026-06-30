@@ -156,6 +156,7 @@ function RootComponent() {
           <main className="flex-1"><Outlet /></main>
           <SiteFooter />
         </div>
+        <WhatsAppFloat />
         <Toaster theme="dark" position="top-center" />
       </CartProvider>
     </QueryClientProvider>
