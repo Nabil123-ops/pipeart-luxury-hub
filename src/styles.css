@@ -85,3 +85,17 @@
 @utility border-gold { border-color: var(--gold); }
 @utility luxe-grad { background: linear-gradient(135deg, oklch(0.06 0 0) 0%, oklch(0.12 0 0) 50%, oklch(0.06 0 0) 100%); }
 @utility gold-line { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+@utility text-gold-grad {
+  background: linear-gradient(135deg, oklch(0.92 0.10 90) 0%, oklch(0.78 0.14 80) 45%, oklch(0.55 0.10 60) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@utility shadow-gold-glow { box-shadow: 0 0 40px -10px oklch(0.82 0.13 85 / 0.55), 0 0 80px -30px oklch(0.82 0.13 85 / 0.35); }
+
+@keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse-gold { 0%,100% { filter: drop-shadow(0 0 12px oklch(0.82 0.13 85 / 0.5)); } 50% { filter: drop-shadow(0 0 28px oklch(0.82 0.13 85 / 0.85)); } }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.animate-spin-slow { animation: spin-slow 18s linear infinite; }
+.animate-spin-slower { animation: spin-slow 40s linear infinite; }
+.animate-pulse-gold { animation: pulse-gold 4s ease-in-out infinite; }
+.animate-float { animation: float-y 6s ease-in-out infinite; }
+
