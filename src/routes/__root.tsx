@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartProvider } from "@/lib/cart";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { Toaster } from "sonner";
 
 function NotFoundComponent() {
@@ -59,7 +60,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "color-scheme", content: "dark" },
       { name: "robots", content: "index,follow,max-image-preview:large" },
       { name: "author", content: "Pipes by Fady · Pipeart.shop" },
-      { name: "keywords", content: "industrial pipe lighting, luxury lamps, steel sculpture, figurative pipe lamps, bar displays, bespoke lighting installation, handcrafted lighting, Pipeart, Pipes by Fady" },
+      { name: "keywords", content: "pipe art Lebanon, pipeart, pipe art Beirut, industrial pipe lighting Lebanon, luxury lamps Lebanon, steel sculpture Lebanon, figurative pipe lamps, bar displays Beirut, bespoke lighting installation, handcrafted lighting Lebanon, Pipes by Fady, Pipeart shop" },
+      { name: "geo.region", content: "LB" },
+      { name: "geo.placename", content: "Beirut, Lebanon" },
+      { name: "geo.position", content: "33.8938;35.5018" },
+      { name: "ICBM", content: "33.8938, 35.5018" },
       { name: "format-detection", content: "telephone=yes" },
       { name: "application-name", content: "Pipeart.shop" },
       { name: "apple-mobile-web-app-title", content: "Pipeart" },
@@ -98,12 +103,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@graph": [
             {
-              "@type": "Organization",
+              "@type": "LocalBusiness",
+              "@id": "/#business",
               name: "Pipeart.shop",
-              alternateName: "Pipes by Fady",
+              alternateName: ["Pipes by Fady", "Pipe Art Lebanon"],
               url: "/",
               logo: "/brand/logo.jpg",
-              description: "Handcrafted industrial pipe lighting and bespoke statement installations.",
+              image: "/og-image.jpg",
+              description: "Handcrafted industrial pipe lighting, figurative steel lamps, and bespoke luxury installations in Lebanon.",
+              address: { "@type": "PostalAddress", addressCountry: "LB", addressLocality: "Beirut" },
+              areaServed: ["LB", "Lebanon", "Middle East", "Worldwide"],
+              priceRange: "$$$",
               sameAs: [] as string[],
             },
             {
@@ -146,6 +156,7 @@ function RootComponent() {
           <main className="flex-1"><Outlet /></main>
           <SiteFooter />
         </div>
+        <WhatsAppFloat />
         <Toaster theme="dark" position="top-center" />
       </CartProvider>
     </QueryClientProvider>
