@@ -206,7 +206,7 @@ function CategoriesAdmin() {
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
 
-  const update = async (id: string, patch: Record<string, unknown>) => {
+  const update = async (id: string, patch: { name?: string; slug?: string; description?: string | null; icon?: string | null; sort_order?: number }) => {
     const { error } = await supabase.from("categories").update(patch).eq("id", id);
     if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["categories"] });
   };
@@ -318,10 +318,18 @@ function OrdersAdmin() {
 }
 
 /* SETTINGS */
+type SettingsForm = {
+  brand_name: string; tagline: string; hero_title: string; hero_subtitle: string;
+  contact_email: string; contact_phone: string; contact_address: string;
+  contact_instagram: string; contact_whatsapp: string;
+};
 function SettingsAdmin() {
   const qc = useQueryClient();
   const { data: s } = useSettings();
-  const [form, setForm] = useState<Record<string, string>>({});
+  const [form, setForm] = useState<SettingsForm>({
+    brand_name: "", tagline: "", hero_title: "", hero_subtitle: "",
+    contact_email: "", contact_phone: "", contact_address: "", contact_instagram: "", contact_whatsapp: "",
+  });
   useEffect(() => {
     if (s) setForm({
       brand_name: s.brand_name, tagline: s.tagline, hero_title: s.hero_title, hero_subtitle: s.hero_subtitle,
