@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { ShoppingBag, Search, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { SpinningLogo } from "@/components/SpinningLogo";
 
 export function SiteHeader() {
   const { count } = useCart();
