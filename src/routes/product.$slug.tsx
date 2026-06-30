@@ -6,6 +6,21 @@ import { toast } from "sonner";
 import { useState } from "react";
 
 export const Route = createFileRoute("/product/$slug")({
+  head: ({ params }) => {
+    const name = params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const url = `https://pipeart.shop/product/${params.slug}`;
+    return {
+      meta: [
+        { title: `${name} — Handcrafted Pipe Art Lebanon | Pipeart.shop` },
+        { name: "description", content: `${name} — luxury handcrafted pipe-art lighting from Pipeart Lebanon. Made in Beirut, shipped worldwide. Cash on delivery available.` },
+        { property: "og:title", content: `${name} — Pipeart Lebanon` },
+        { property: "og:description", content: `${name} — handcrafted in Lebanon by Pipeart.` },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "product" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: ProductPage,
 });
 

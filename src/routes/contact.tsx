@@ -3,7 +3,16 @@ import { useSettings } from "@/lib/queries";
 import { Mail, Phone, MapPin, Instagram } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [{ title: "Contact — Pipeart" }, { name: "description", content: "Reach the Pipeart atelier for bespoke commissions and inquiries." }] }),
+  head: () => ({
+    meta: [
+      { title: "Contact — Pipe Art Lebanon Atelier | Pipeart.shop Beirut" },
+      { name: "description", content: "Contact the Pipeart Lebanon atelier in Beirut for bespoke pipe-art commissions, luxury lighting installations and trade inquiries." },
+      { property: "og:title", content: "Contact — Pipeart Lebanon Atelier" },
+      { property: "og:description", content: "Reach the Pipeart atelier in Beirut, Lebanon." },
+      { property: "og:url", content: "https://pipeart.shop/contact" },
+    ],
+    links: [{ rel: "canonical", href: "https://pipeart.shop/contact" }],
+  }),
   component: Contact,
 });
 
