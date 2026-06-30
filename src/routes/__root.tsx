@@ -103,12 +103,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@graph": [
             {
-              "@type": "Organization",
+              "@type": "LocalBusiness",
+              "@id": "/#business",
               name: "Pipeart.shop",
-              alternateName: "Pipes by Fady",
+              alternateName: ["Pipes by Fady", "Pipe Art Lebanon"],
               url: "/",
               logo: "/brand/logo.jpg",
-              description: "Handcrafted industrial pipe lighting and bespoke statement installations.",
+              image: "/og-image.jpg",
+              description: "Handcrafted industrial pipe lighting, figurative steel lamps, and bespoke luxury installations in Lebanon.",
+              address: { "@type": "PostalAddress", addressCountry: "LB", addressLocality: "Beirut" },
+              areaServed: ["LB", "Lebanon", "Middle East", "Worldwide"],
+              priceRange: "$$$",
               sameAs: [] as string[],
             },
             {
