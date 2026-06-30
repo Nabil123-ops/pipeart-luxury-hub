@@ -3,6 +3,20 @@ import { useCategoryBySlug, useProducts } from "@/lib/queries";
 import { ProductImage } from "@/components/ProductImage";
 
 export const Route = createFileRoute("/category/$slug")({
+  head: ({ params }) => {
+    const name = params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const url = `https://pipeart.shop/category/${params.slug}`;
+    return {
+      meta: [
+        { title: `${name} — Pipe Art Lebanon Collection | Pipeart.shop` },
+        { name: "description", content: `${name} — luxury handcrafted pipe art and steel lighting from the Pipeart atelier in Beirut, Lebanon.` },
+        { property: "og:title", content: `${name} — Pipeart Lebanon` },
+        { property: "og:description", content: `Explore the ${name} collection by Pipeart Lebanon.` },
+        { property: "og:url", content: url },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: CategoryPage,
 });
 

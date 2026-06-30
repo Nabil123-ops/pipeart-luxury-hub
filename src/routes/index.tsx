@@ -7,9 +7,14 @@ import * as Icons from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pipeart.shop — Sculpted Steel. Luxury Light." },
-      { name: "description", content: "Black-and-gold luxury pipe lighting and figurative steel sculpture. Handcrafted statement pieces, bar displays, and bespoke installations." },
+      { title: "Pipe Art Lebanon — Pipeart.shop · Luxury Handcrafted Pipe Lighting in Beirut" },
+      { name: "description", content: "Pipe Art Lebanon — Pipeart.shop crafts luxury industrial pipe lighting, figurative steel lamps, bar displays, and bespoke installations in Beirut. #1 pipe art atelier in Lebanon." },
+      { property: "og:title", content: "Pipe Art Lebanon — Pipeart.shop · Luxury Pipe Lighting in Beirut" },
+      { property: "og:description", content: "Lebanon's premier atelier for handcrafted pipe art, luxury industrial lighting and bespoke steel installations. Based in Beirut, shipping worldwide." },
+      { property: "og:url", content: "https://pipeart.shop/" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://pipeart.shop/" }],
   }),
   component: Home,
 });

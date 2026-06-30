@@ -8,7 +8,16 @@ const search = z.object({ q: z.string().optional(), cat: z.string().optional() }
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => search.parse(s),
-  head: () => ({ meta: [{ title: "Shop — Pipeart" }, { name: "description", content: "Browse the full Pipeart collection of luxury steel lighting and sculpture." }] }),
+  head: () => ({
+    meta: [
+      { title: "Shop Pipe Art Lebanon — Luxury Lighting & Steel Sculpture | Pipeart.shop" },
+      { name: "description", content: "Shop the full Pipeart Lebanon collection: industrial pipe lamps, figurative sculptures, bar displays, statement pieces and wall-mounted lighting. Handcrafted in Beirut." },
+      { property: "og:title", content: "Shop — Pipe Art Lebanon | Pipeart.shop" },
+      { property: "og:description", content: "Luxury handcrafted pipe lighting and steel sculpture, made in Lebanon." },
+      { property: "og:url", content: "https://pipeart.shop/shop" },
+    ],
+    links: [{ rel: "canonical", href: "https://pipeart.shop/shop" }],
+  }),
   component: Shop,
 });
 
