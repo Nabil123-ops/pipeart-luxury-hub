@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
-import { useCategories, useProducts, useSettings } from "@/lib/queries";
+import { useCategories, useProducts, useSettings, useSubcategories } from "@/lib/queries";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProductImage } from "@/components/ProductImage";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "products" | "categories" | "orders" | "settings";
+type Tab = "products" | "categories" | "subcategories" | "orders" | "settings";
 
 function AdminPage() {
   const nav = useNavigate();
