@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCategoryBySlug, useProducts } from "@/lib/queries";
+import { useState } from "react";
+import { useCategoryBySlug, useProducts, useSubcategories } from "@/lib/queries";
 import { ProductImage } from "@/components/ProductImage";
 
 export const Route = createFileRoute("/category/$slug")({
