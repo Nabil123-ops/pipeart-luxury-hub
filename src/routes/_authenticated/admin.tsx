@@ -51,7 +51,7 @@ function AdminPage() {
       </div>
 
       <div className="mb-8 flex flex-wrap gap-2 border-b border-border">
-        {(["products", "categories", "orders", "settings"] as Tab[]).map((t) => (
+        {(["products", "categories", "subcategories", "orders", "settings"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-5 py-3 text-[11px] uppercase tracking-[0.3em] ${tab === t ? "border-gold text-gold" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {t}
           </button>
@@ -60,6 +60,7 @@ function AdminPage() {
 
       {tab === "products" && <ProductsAdmin />}
       {tab === "categories" && <CategoriesAdmin />}
+      {tab === "subcategories" && <SubcategoriesAdmin />}
       {tab === "orders" && <OrdersAdmin />}
       {tab === "settings" && <SettingsAdmin />}
     </div>
