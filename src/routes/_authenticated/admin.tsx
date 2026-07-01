@@ -106,6 +106,7 @@ function ProductsAdmin() {
       category_id: form.category_id || null,
       image_url: form.image_url || null,
       featured: form.featured,
+      subcategory_id: form.subcategory_id || null,
       in_stock: form.in_stock,
     };
     const res = editing
