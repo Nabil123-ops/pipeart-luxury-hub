@@ -140,6 +140,7 @@ function ProductsAdmin() {
               {cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
+          <SubcategorySelect categoryId={form.category_id} value={form.subcategory_id} onChange={(v) => setForm({ ...form, subcategory_id: v })} />
           <div>
             <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Image</span>
             <div className="flex items-center gap-3">
