@@ -21,8 +21,10 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { data: cats } = useCategories();
+  const { data: allProducts } = useProducts();
   const { data: featured } = useProducts({ featured: true });
   const { data: s } = useSettings();
+  const previewFor = (cid: string) => allProducts?.find((p) => p.category_id === cid)?.image_url ?? null;
 
   return (
     <div>
