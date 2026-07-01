@@ -380,3 +380,82 @@ function Input({ label, v, on, type = "text", ta = false }: { label: string; v: 
     </label>
   );
 }
+
+function SubcategorySelect({ categoryId, value, onChange }: { categoryId: string; value: string; onChange: (v: string) => void }) {
+  const { data: subs } = useSubcategories(categoryId || undefined);
+  if (!categoryId) return null;
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Subcategory</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full border border-border bg-background px-4 py-3 text-sm outline-none">
+        <option value="">— none —</option>
+        {subs?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function SubcategoriesAdmin() {
+  const qc = useQueryClient();
+  const { data: cats } = useCategories();
+  const { data: subs } = useSubcategories();
+  const [form, setForm] = useState({ name: "", description: "", category_id: "", sort_order: "0" });
+
+  const add = async () => {
+    if (!form.name.trim() || !form.category_id) return toast.error("Name & parent category required");
+    const { error } = await supabase.from("subcategories").insert({
+      name: form.name.trim(),
+      slug: slugify(form.name),
+      description: form.description || null,
+      category_id: form.category_id,
+      sort_order: Number(form.sort_order) || 0,
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Subcategory added");
+    setForm({ name: "", description: "", category_id: "", sort_order: "0" });
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
+  };
+
+  const del = async (id: string) => {
+    if (!confirm("Delete this subcategory?")) return;
+    const { error } = await supabase.from("subcategories").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
+  };
+
+  return (
+    <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+      <div className="border border-border p-6">
+        <h2 className="mb-6 text-[11px] uppercase tracking-[0.3em] text-gold">New Subcategory</h2>
+        <div className="space-y-4">
+          <label className="block">
+            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Parent Category</span>
+            <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="w-full border border-border bg-background px-4 py-3 text-sm outline-none">
+              <option value="">— select —</option>
+              {cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <Input label="Name" v={form.name} on={(v) => setForm({ ...form, name: v })} />
+          <Input label="Description" v={form.description} on={(v) => setForm({ ...form, description: v })} ta />
+          <Input label="Sort order" v={form.sort_order} on={(v) => setForm({ ...form, sort_order: v })} type="number" />
+          <button onClick={add} className="w-full border border-gold bg-gold px-6 py-3 text-[11px] uppercase tracking-[0.3em] text-background hover:bg-transparent hover:text-gold"><Plus size={14} className="mr-2 inline" /> Add Subcategory</button>
+        </div>
+      </div>
+      <div>
+        <h2 className="mb-6 text-[11px] uppercase tracking-[0.3em] text-gold">All Subcategories ({subs?.length ?? 0})</h2>
+        <div className="space-y-3">
+          {subs?.map((s) => (
+            <div key={s.id} className="flex items-center gap-4 border border-border p-4">
+              <div className="flex-1">
+                <div className="font-display">{s.name}</div>
+                <div className="text-xs text-muted-foreground">{s.categories?.name ?? "—"} · /{s.slug}</div>
+              </div>
+              <button onClick={() => del(s.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
+            </div>
+          ))}
+          {subs && subs.length === 0 && <p className="text-sm text-muted-foreground">No subcategories yet.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
