@@ -178,7 +178,7 @@ function ProductsAdmin() {
                 <div className="font-display">{p.name}</div>
                 <div className="text-xs text-muted-foreground">${Number(p.price).toFixed(2)} · {p.featured && "Featured · "}{p.in_stock ? "In stock" : "Sold out"}</div>
               </div>
-              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", image_url: p.image_url ?? "", featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
+              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", subcategory_id: p.subcategory_id ?? "", image_url: p.image_url ?? "", featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
               <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
             </div>
           ))}
