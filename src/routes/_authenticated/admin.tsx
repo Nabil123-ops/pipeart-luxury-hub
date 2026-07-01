@@ -76,7 +76,7 @@ function ProductsAdmin() {
   const qc = useQueryClient();
   const { data: products } = useProducts();
   const { data: cats } = useCategories();
-  const empty = { name: "", description: "", price: "0", category_id: "", image_url: "", featured: false, in_stock: true };
+  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", featured: false, in_stock: true };
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
