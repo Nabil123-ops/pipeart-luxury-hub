@@ -21,8 +21,10 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { data: cats } = useCategories();
+  const { data: allProducts } = useProducts();
   const { data: featured } = useProducts({ featured: true });
   const { data: s } = useSettings();
+  const previewFor = (cid: string) => allProducts?.find((p) => p.category_id === cid)?.image_url ?? null;
 
   return (
     <div>
@@ -65,15 +67,36 @@ function Home() {
           </div>
           <Link to="/shop" className="hidden text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold md:inline">View all →</Link>
         </div>
-        <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {cats?.map((c) => {
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {cats?.map((c, i) => {
             const Icon = (Icons as never as Record<string, React.ComponentType<{ size?: number }>>)[c.icon ?? "Sparkles"] ?? Icons.Sparkles;
+            const preview = previewFor(c.id);
             return (
-              <Link key={c.id} to="/category/$slug" params={{ slug: c.slug }} className="luxe-card gold-sweep group border border-transparent bg-background p-10 transition hover:bg-card">
-                <Icon size={28} />
-                <h3 className="mt-6 font-display text-2xl group-hover:text-gold">{c.name}</h3>
-                {c.description && <p className="mt-3 text-sm text-muted-foreground">{c.description}</p>}
-                <div className="mt-6 text-[11px] uppercase tracking-[0.3em] text-muted-foreground group-hover:text-gold">Discover →</div>
+              <Link
+                key={c.id}
+                to="/category/$slug"
+                params={{ slug: c.slug }}
+                className="luxe-card group relative block aspect-[4/5] overflow-hidden border border-border bg-card animate-fade-up"
+                style={{ animationDelay: `${i * 80}ms` }}
+              >
+                {preview ? (
+                  <ProductImage src={preview} alt={c.name} className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-[1200ms] group-hover:scale-110 group-hover:opacity-80" />
+                ) : (
+                  <div className="absolute inset-0 [background:radial-gradient(circle_at_30%_20%,oklch(0.82_0.13_85/0.18),transparent_60%),linear-gradient(135deg,#0a0a0a,#1a1a1a)]" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/10" />
+                <div className="pointer-events-none absolute inset-0 opacity-0 transition duration-700 group-hover:opacity-100 [background:conic-gradient(from_0deg,transparent,oklch(0.82_0.13_85/0.25),transparent_50%)]" />
+                <div className="relative flex h-full flex-col justify-end p-8">
+                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center border border-gold/40 text-gold transition duration-500 group-hover:rotate-[360deg] group-hover:border-gold group-hover:shadow-gold-glow">
+                    <Icon size={22} />
+                  </div>
+                  <h3 className="font-display text-2xl transition group-hover:text-gold">{c.name}</h3>
+                  {c.description && <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{c.description}</p>}
+                  <div className="mt-5 flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-gold opacity-80 transition group-hover:gap-4 group-hover:opacity-100">
+                    Discover <span>→</span>
+                  </div>
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent opacity-0 transition duration-700 group-hover:opacity-100" />
               </Link>
             );
           })}

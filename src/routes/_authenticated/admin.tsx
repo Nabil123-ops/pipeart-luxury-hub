@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
-import { useCategories, useProducts, useSettings } from "@/lib/queries";
+import { useCategories, useProducts, useSettings, useSubcategories } from "@/lib/queries";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProductImage } from "@/components/ProductImage";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "products" | "categories" | "orders" | "settings";
+type Tab = "products" | "categories" | "subcategories" | "orders" | "settings";
 
 function AdminPage() {
   const nav = useNavigate();
@@ -51,7 +51,7 @@ function AdminPage() {
       </div>
 
       <div className="mb-8 flex flex-wrap gap-2 border-b border-border">
-        {(["products", "categories", "orders", "settings"] as Tab[]).map((t) => (
+        {(["products", "categories", "subcategories", "orders", "settings"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-5 py-3 text-[11px] uppercase tracking-[0.3em] ${tab === t ? "border-gold text-gold" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {t}
           </button>
@@ -60,6 +60,7 @@ function AdminPage() {
 
       {tab === "products" && <ProductsAdmin />}
       {tab === "categories" && <CategoriesAdmin />}
+      {tab === "subcategories" && <SubcategoriesAdmin />}
       {tab === "orders" && <OrdersAdmin />}
       {tab === "settings" && <SettingsAdmin />}
     </div>
@@ -75,7 +76,7 @@ function ProductsAdmin() {
   const qc = useQueryClient();
   const { data: products } = useProducts();
   const { data: cats } = useCategories();
-  const empty = { name: "", description: "", price: "0", category_id: "", image_url: "", featured: false, in_stock: true };
+  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", featured: false, in_stock: true };
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -105,6 +106,7 @@ function ProductsAdmin() {
       category_id: form.category_id || null,
       image_url: form.image_url || null,
       featured: form.featured,
+      subcategory_id: form.subcategory_id || null,
       in_stock: form.in_stock,
     };
     const res = editing
@@ -139,6 +141,7 @@ function ProductsAdmin() {
               {cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
+          <SubcategorySelect categoryId={form.category_id} value={form.subcategory_id} onChange={(v) => setForm({ ...form, subcategory_id: v })} />
           <div>
             <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Image</span>
             <div className="flex items-center gap-3">
@@ -175,7 +178,7 @@ function ProductsAdmin() {
                 <div className="font-display">{p.name}</div>
                 <div className="text-xs text-muted-foreground">${Number(p.price).toFixed(2)} · {p.featured && "Featured · "}{p.in_stock ? "In stock" : "Sold out"}</div>
               </div>
-              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", image_url: p.image_url ?? "", featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
+              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", subcategory_id: p.subcategory_id ?? "", image_url: p.image_url ?? "", featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
               <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
             </div>
           ))}
@@ -375,5 +378,84 @@ function Input({ label, v, on, type = "text", ta = false }: { label: string; v: 
         <input type={type} value={v} onChange={(e) => on(e.target.value)} className="w-full border border-border bg-transparent px-4 py-3 text-sm outline-none focus:border-gold" />
       )}
     </label>
+  );
+}
+
+function SubcategorySelect({ categoryId, value, onChange }: { categoryId: string; value: string; onChange: (v: string) => void }) {
+  const { data: subs } = useSubcategories(categoryId || undefined);
+  if (!categoryId) return null;
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Subcategory</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full border border-border bg-background px-4 py-3 text-sm outline-none">
+        <option value="">— none —</option>
+        {subs?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function SubcategoriesAdmin() {
+  const qc = useQueryClient();
+  const { data: cats } = useCategories();
+  const { data: subs } = useSubcategories();
+  const [form, setForm] = useState({ name: "", description: "", category_id: "", sort_order: "0" });
+
+  const add = async () => {
+    if (!form.name.trim() || !form.category_id) return toast.error("Name & parent category required");
+    const { error } = await supabase.from("subcategories").insert({
+      name: form.name.trim(),
+      slug: slugify(form.name),
+      description: form.description || null,
+      category_id: form.category_id,
+      sort_order: Number(form.sort_order) || 0,
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Subcategory added");
+    setForm({ name: "", description: "", category_id: "", sort_order: "0" });
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
+  };
+
+  const del = async (id: string) => {
+    if (!confirm("Delete this subcategory?")) return;
+    const { error } = await supabase.from("subcategories").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["subcategories"] });
+  };
+
+  return (
+    <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+      <div className="border border-border p-6">
+        <h2 className="mb-6 text-[11px] uppercase tracking-[0.3em] text-gold">New Subcategory</h2>
+        <div className="space-y-4">
+          <label className="block">
+            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Parent Category</span>
+            <select value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })} className="w-full border border-border bg-background px-4 py-3 text-sm outline-none">
+              <option value="">— select —</option>
+              {cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <Input label="Name" v={form.name} on={(v) => setForm({ ...form, name: v })} />
+          <Input label="Description" v={form.description} on={(v) => setForm({ ...form, description: v })} ta />
+          <Input label="Sort order" v={form.sort_order} on={(v) => setForm({ ...form, sort_order: v })} type="number" />
+          <button onClick={add} className="w-full border border-gold bg-gold px-6 py-3 text-[11px] uppercase tracking-[0.3em] text-background hover:bg-transparent hover:text-gold"><Plus size={14} className="mr-2 inline" /> Add Subcategory</button>
+        </div>
+      </div>
+      <div>
+        <h2 className="mb-6 text-[11px] uppercase tracking-[0.3em] text-gold">All Subcategories ({subs?.length ?? 0})</h2>
+        <div className="space-y-3">
+          {subs?.map((s) => (
+            <div key={s.id} className="flex items-center gap-4 border border-border p-4">
+              <div className="flex-1">
+                <div className="font-display">{s.name}</div>
+                <div className="text-xs text-muted-foreground">{s.categories?.name ?? "—"} · /{s.slug}</div>
+              </div>
+              <button onClick={() => del(s.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
+            </div>
+          ))}
+          {subs && subs.length === 0 && <p className="text-sm text-muted-foreground">No subcategories yet.</p>}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -12,14 +12,28 @@ export function useCategories() {
   });
 }
 
-export function useProducts(opts?: { categoryId?: string; search?: string; featured?: boolean }) {
+export function useProducts(opts?: { categoryId?: string; subcategoryId?: string; search?: string; featured?: boolean }) {
   return useQuery({
     queryKey: ["products", opts],
     queryFn: async () => {
-      let q = supabase.from("products").select("*, categories(slug, name)").order("created_at", { ascending: false });
+      let q = supabase.from("products").select("*, categories(slug, name), subcategories(slug, name)").order("created_at", { ascending: false });
       if (opts?.categoryId) q = q.eq("category_id", opts.categoryId);
+      if (opts?.subcategoryId) q = q.eq("subcategory_id", opts.subcategoryId);
       if (opts?.featured) q = q.eq("featured", true);
       if (opts?.search) q = q.ilike("name", `%${opts.search}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useSubcategories(categoryId?: string) {
+  return useQuery({
+    queryKey: ["subcategories", categoryId ?? "all"],
+    queryFn: async () => {
+      let q = supabase.from("subcategories").select("*, categories(slug, name)").order("sort_order");
+      if (categoryId) q = q.eq("category_id", categoryId);
       const { data, error } = await q;
       if (error) throw error;
       return data ?? [];
