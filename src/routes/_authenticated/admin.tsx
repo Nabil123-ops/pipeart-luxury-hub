@@ -76,35 +76,54 @@ function ProductsAdmin() {
   const qc = useQueryClient();
   const { data: products } = useProducts();
   const { data: cats } = useCategories();
-  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", featured: false, in_stock: true };
+  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", images: [] as string[], featured: false, in_stock: true };
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const reset = () => { setForm(empty); setEditing(null); };
 
-  const onUpload = async (file: File) => {
+  const uploadOne = async (file: File): Promise<string> => {
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+    const { error } = await supabase.storage.from("product-photos").upload(path, file, { upsert: false });
+    if (error) throw error;
+    return path;
+  };
+
+  const onUpload = async (files: FileList) => {
     setUploading(true);
     try {
-      const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { error } = await supabase.storage.from("product-photos").upload(path, file, { upsert: false });
-      if (error) throw error;
-      setForm((f) => ({ ...f, image_url: path }));
-      toast.success("Photo uploaded");
+      const uploaded: string[] = [];
+      for (const f of Array.from(files)) uploaded.push(await uploadOne(f));
+      setForm((prev) => ({
+        ...prev,
+        image_url: prev.image_url || uploaded[0],
+        images: [...(prev.images ?? []), ...uploaded],
+      }));
+      toast.success(`${uploaded.length} photo${uploaded.length > 1 ? "s" : ""} uploaded`);
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally { setUploading(false); }
   };
 
+  const removeImage = (src: string) => setForm((prev) => {
+    const images = (prev.images ?? []).filter((i) => i !== src);
+    return { ...prev, images, image_url: prev.image_url === src ? (images[0] ?? "") : prev.image_url };
+  });
+  const makeCover = (src: string) => setForm((prev) => ({ ...prev, image_url: src }));
+
   const save = async () => {
     if (!form.name.trim()) return toast.error("Name required");
+    const gallery = form.images ?? [];
+    const cover = form.image_url || gallery[0] || null;
     const payload = {
       name: form.name.trim(),
       slug: slugify(form.name),
       description: form.description || null,
       price: Number(form.price) || 0,
       category_id: form.category_id || null,
-      image_url: form.image_url || null,
+      image_url: cover,
+      images: gallery,
       featured: form.featured,
       subcategory_id: form.subcategory_id || null,
       in_stock: form.in_stock,
@@ -143,15 +162,27 @@ function ProductsAdmin() {
           </label>
           <SubcategorySelect categoryId={form.category_id} value={form.subcategory_id} onChange={(v) => setForm({ ...form, subcategory_id: v })} />
           <div>
-            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Image</span>
+            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Gallery ({form.images?.length ?? 0})</span>
             <div className="flex items-center gap-3">
               <label className="flex cursor-pointer items-center gap-2 border border-border px-4 py-3 text-xs hover:border-gold">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Upload"}
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
+                <Upload size={14} /> {uploading ? "Uploading..." : "Upload photos"}
+                <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && e.target.files.length > 0 && onUpload(e.target.files)} />
               </label>
-              <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="or paste URL / path" className="flex-1 border border-border bg-transparent px-3 py-3 text-xs outline-none" />
+              <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="Cover URL / path" className="flex-1 border border-border bg-transparent px-3 py-3 text-xs outline-none" />
             </div>
-            {form.image_url && <div className="mt-3 h-32 w-32 overflow-hidden bg-secondary"><ProductImage src={form.image_url} alt="" className="h-full w-full object-cover" /></div>}
+            {(form.images?.length ?? 0) > 0 && (
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {form.images.map((src) => (
+                  <div key={src} className={`group relative aspect-square overflow-hidden bg-secondary ${form.image_url === src ? "ring-2 ring-gold" : ""}`}>
+                    <ProductImage src={src} alt="" className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/70 opacity-0 transition group-hover:opacity-100">
+                      <button type="button" onClick={() => makeCover(src)} className="text-[9px] uppercase tracking-[0.2em] text-gold">Cover</button>
+                      <button type="button" onClick={() => removeImage(src)} className="text-[9px] uppercase tracking-[0.2em] text-destructive">Remove</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex gap-6">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Featured</label>
@@ -178,7 +209,7 @@ function ProductsAdmin() {
                 <div className="font-display">{p.name}</div>
                 <div className="text-xs text-muted-foreground">${Number(p.price).toFixed(2)} · {p.featured && "Featured · "}{p.in_stock ? "In stock" : "Sold out"}</div>
               </div>
-              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", subcategory_id: p.subcategory_id ?? "", image_url: p.image_url ?? "", featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
+              <button onClick={() => { setEditing(p.id); setForm({ name: p.name, description: p.description ?? "", price: String(p.price), category_id: p.category_id ?? "", subcategory_id: p.subcategory_id ?? "", image_url: p.image_url ?? "", images: (p as { images?: string[] }).images ?? [], featured: p.featured, in_stock: p.in_stock }); }} className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">Edit</button>
               <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
             </div>
           ))}
