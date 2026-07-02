@@ -17,6 +17,8 @@ export function SpinningLogo({ size = 40, halo = true, className = "" }: { size?
       <img
         src="/brand/logo.jpg"
         alt="Pipes by Fady"
+        loading="lazy"
+        decoding="async"
         className="relative h-full w-full rounded-full object-cover animate-spin-slow"
         style={{ boxShadow: "0 0 0 1px oklch(0.82 0.13 85 / 0.35)" }}
       />
