@@ -76,25 +76,41 @@ function ProductsAdmin() {
   const qc = useQueryClient();
   const { data: products } = useProducts();
   const { data: cats } = useCategories();
-  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", featured: false, in_stock: true };
+  const empty = { name: "", description: "", price: "0", category_id: "", subcategory_id: "", image_url: "", images: [] as string[], featured: false, in_stock: true };
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const reset = () => { setForm(empty); setEditing(null); };
 
-  const onUpload = async (file: File) => {
+  const uploadOne = async (file: File): Promise<string> => {
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+    const { error } = await supabase.storage.from("product-photos").upload(path, file, { upsert: false });
+    if (error) throw error;
+    return path;
+  };
+
+  const onUpload = async (files: FileList) => {
     setUploading(true);
     try {
-      const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { error } = await supabase.storage.from("product-photos").upload(path, file, { upsert: false });
-      if (error) throw error;
-      setForm((f) => ({ ...f, image_url: path }));
-      toast.success("Photo uploaded");
+      const uploaded: string[] = [];
+      for (const f of Array.from(files)) uploaded.push(await uploadOne(f));
+      setForm((prev) => ({
+        ...prev,
+        image_url: prev.image_url || uploaded[0],
+        images: [...(prev.images ?? []), ...uploaded],
+      }));
+      toast.success(`${uploaded.length} photo${uploaded.length > 1 ? "s" : ""} uploaded`);
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally { setUploading(false); }
   };
+
+  const removeImage = (src: string) => setForm((prev) => {
+    const images = (prev.images ?? []).filter((i) => i !== src);
+    return { ...prev, images, image_url: prev.image_url === src ? (images[0] ?? "") : prev.image_url };
+  });
+  const makeCover = (src: string) => setForm((prev) => ({ ...prev, image_url: src }));
 
   const save = async () => {
     if (!form.name.trim()) return toast.error("Name required");
