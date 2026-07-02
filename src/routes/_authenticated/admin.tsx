@@ -184,8 +184,9 @@ function ProductsAdmin() {
                   <div key={src} className={`group relative aspect-square overflow-hidden bg-secondary ${form.image_url === src ? "ring-2 ring-gold" : ""}`}>
                     <ProductImage src={src} alt="" className="h-full w-full object-cover" />
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/70 opacity-0 transition group-hover:opacity-100">
-                      <button type="button" onClick={() => makeCover(src)} className="text-[9px] uppercase tracking-[0.2em] text-gold">Cover</button>
-                      <button type="button" onClick={() => removeImage(src)} className="text-[9px] uppercase tracking-[0.2em] text-destructive">Remove</button>
+                      <button type="button" onClick={() => makeCover(src)} className="text-[9px] uppercase tracking-[0.2em] text-gold hover:scale-110 transition">Set Cover</button>
+                      <button type="button" onClick={() => removeImage(src)} className="text-[9px] uppercase tracking-[0.2em] text-foreground/70 hover:text-foreground">Remove</button>
+                      <button type="button" onClick={() => { if (confirm("Delete this photo permanently from storage?")) removeImage(src, { deleteFromStorage: true }); }} className="text-[9px] uppercase tracking-[0.2em] text-destructive hover:scale-110 transition">Delete file</button>
                     </div>
                   </div>
                 ))}
