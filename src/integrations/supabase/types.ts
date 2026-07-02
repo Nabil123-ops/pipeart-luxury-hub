@@ -139,6 +139,7 @@ export type Database = {
           featured: boolean
           id: string
           image_url: string | null
+          images: string[]
           in_stock: boolean
           name: string
           price: number
@@ -153,6 +154,7 @@ export type Database = {
           featured?: boolean
           id?: string
           image_url?: string | null
+          images?: string[]
           in_stock?: boolean
           name: string
           price?: number
@@ -167,6 +169,7 @@ export type Database = {
           featured?: boolean
           id?: string
           image_url?: string | null
+          images?: string[]
           in_stock?: boolean
           name?: string
           price?: number
