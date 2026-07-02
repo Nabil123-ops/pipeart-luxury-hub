@@ -63,7 +63,7 @@ function Home() {
         <div className="mb-12 flex items-end justify-between">
           <div>
             <span className="text-[11px] uppercase tracking-[0.4em] text-gold">Collections</span>
-            <h2 className="mt-3 font-display text-4xl md:text-5xl">Six Disciplines, One Atelier</h2>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">Five Disciplines, One Atelier</h2>
           </div>
           <Link to="/shop" className="hidden text-[11px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold md:inline">View all →</Link>
         </div>
