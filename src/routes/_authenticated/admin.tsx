@@ -114,13 +114,16 @@ function ProductsAdmin() {
 
   const save = async () => {
     if (!form.name.trim()) return toast.error("Name required");
+    const gallery = form.images ?? [];
+    const cover = form.image_url || gallery[0] || null;
     const payload = {
       name: form.name.trim(),
       slug: slugify(form.name),
       description: form.description || null,
       price: Number(form.price) || 0,
       category_id: form.category_id || null,
-      image_url: form.image_url || null,
+      image_url: cover,
+      images: gallery,
       featured: form.featured,
       subcategory_id: form.subcategory_id || null,
       in_stock: form.in_stock,
