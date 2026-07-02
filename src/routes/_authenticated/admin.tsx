@@ -162,15 +162,27 @@ function ProductsAdmin() {
           </label>
           <SubcategorySelect categoryId={form.category_id} value={form.subcategory_id} onChange={(v) => setForm({ ...form, subcategory_id: v })} />
           <div>
-            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Image</span>
+            <span className="mb-2 block text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Gallery ({form.images?.length ?? 0})</span>
             <div className="flex items-center gap-3">
               <label className="flex cursor-pointer items-center gap-2 border border-border px-4 py-3 text-xs hover:border-gold">
-                <Upload size={14} /> {uploading ? "Uploading..." : "Upload"}
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
+                <Upload size={14} /> {uploading ? "Uploading..." : "Upload photos"}
+                <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && e.target.files.length > 0 && onUpload(e.target.files)} />
               </label>
-              <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="or paste URL / path" className="flex-1 border border-border bg-transparent px-3 py-3 text-xs outline-none" />
+              <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="Cover URL / path" className="flex-1 border border-border bg-transparent px-3 py-3 text-xs outline-none" />
             </div>
-            {form.image_url && <div className="mt-3 h-32 w-32 overflow-hidden bg-secondary"><ProductImage src={form.image_url} alt="" className="h-full w-full object-cover" /></div>}
+            {(form.images?.length ?? 0) > 0 && (
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {form.images.map((src) => (
+                  <div key={src} className={`group relative aspect-square overflow-hidden bg-secondary ${form.image_url === src ? "ring-2 ring-gold" : ""}`}>
+                    <ProductImage src={src} alt="" className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/70 opacity-0 transition group-hover:opacity-100">
+                      <button type="button" onClick={() => makeCover(src)} className="text-[9px] uppercase tracking-[0.2em] text-gold">Cover</button>
+                      <button type="button" onClick={() => removeImage(src)} className="text-[9px] uppercase tracking-[0.2em] text-destructive">Remove</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex gap-6">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Featured</label>
