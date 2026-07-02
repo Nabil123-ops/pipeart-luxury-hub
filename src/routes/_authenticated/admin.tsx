@@ -106,10 +106,18 @@ function ProductsAdmin() {
     } finally { setUploading(false); }
   };
 
-  const removeImage = (src: string) => setForm((prev) => {
-    const images = (prev.images ?? []).filter((i) => i !== src);
-    return { ...prev, images, image_url: prev.image_url === src ? (images[0] ?? "") : prev.image_url };
-  });
+  const removeImage = async (src: string, opts: { deleteFromStorage?: boolean } = {}) => {
+    setForm((prev) => {
+      const images = (prev.images ?? []).filter((i) => i !== src);
+      return { ...prev, images, image_url: prev.image_url === src ? (images[0] ?? "") : prev.image_url };
+    });
+    // Only try storage delete for bucket paths (not full URLs or /public assets)
+    if (opts.deleteFromStorage && src && !src.startsWith("http") && !src.startsWith("/")) {
+      const { error } = await supabase.storage.from("product-photos").remove([src]);
+      if (error) toast.error(`Storage: ${error.message}`);
+      else toast.success("Photo deleted");
+    }
+  };
   const makeCover = (src: string) => setForm((prev) => ({ ...prev, image_url: src }));
 
   const save = async () => {
