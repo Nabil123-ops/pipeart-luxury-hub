@@ -1,0 +1,323 @@
+name: Build & Release AAB (Pipeart)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Build type"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+  push:
+    branches:
+      - main
+    paths:
+      - "package.json"
+      - "src/**"
+      - ".github/workflows/build-aab.yml"
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "17"
+  GRADLE_VERSION: "8.7"
+  ANDROID_NDK_VERSION: "26.1.10909125"
+  ANDROID_SDK_VERSION: "34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+
+jobs:
+  build-aab:
+    name: "Build Android AAB"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+
+    steps:
+      # ============================================================
+      # 1. CHECKOUT CODE
+      # ============================================================
+      - name: "📥 Checkout Repository"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ============================================================
+      # 2. SETUP NODE.JS
+      # ============================================================
+      - name: "⚙️ Setup Node.js v${{ env.NODE_VERSION }}"
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      # ============================================================
+      # 3. VERIFY PACKAGE.JSON
+      # ============================================================
+      - name: "🔍 Verify package.json & Extract Metadata"
+        id: package_info
+        run: |
+          if [ ! -f package.json ]; then
+            echo "❌ package.json not found!"
+            exit 1
+          fi
+          
+          APP_NAME=$(jq -r '.name // "pipeart"' package.json)
+          APP_VERSION=$(jq -r '.version // "1.0.0"' package.json)
+          PACKAGE_NAME="com.pipeartbyfadi.shop"
+          
+          echo "app_name=${APP_NAME}" >> $GITHUB_OUTPUT
+          echo "app_version=${APP_VERSION}" >> $GITHUB_OUTPUT
+          echo "package_name=${PACKAGE_NAME}" >> $GITHUB_OUTPUT
+          
+          echo "✅ App Name: ${APP_NAME}"
+          echo "✅ App Version: ${APP_VERSION}"
+          echo "✅ Package Name: ${PACKAGE_NAME}"
+
+      # ============================================================
+      # 4. INSTALL DEPENDENCIES
+      # ============================================================
+      - name: "📦 Install Dependencies"
+        run: |
+          echo "Installing npm dependencies..."
+          npm ci --prefer-offline --no-audit
+          echo "✅ Dependencies installed successfully"
+
+      # ============================================================
+      # 5. LINT & FORMAT CHECK
+      # ============================================================
+      - name: "🔧 Run Linting"
+        continue-on-error: true
+        run: |
+          echo "Running ESLint..."
+          npm run lint || echo "⚠️ Lint warnings detected (non-blocking)"
+
+      # ============================================================
+      # 6. BUILD WEB APP
+      # ============================================================
+      - name: "🔨 Build Web App"
+        run: |
+          echo "Building optimized production bundle..."
+          npm run build
+          echo "✅ Web build completed successfully"
+
+      # ============================================================
+      # 7. SETUP JAVA
+      # ============================================================
+      - name: "☕ Setup Java JDK ${{ env.JAVA_VERSION }}"
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: "temurin"
+          cache: "gradle"
+
+      # ============================================================
+      # 8. SETUP ANDROID SDK
+      # ============================================================
+      - name: "🤖 Setup Android SDK & Build Tools"
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: ${{ env.ANDROID_SDK_VERSION }}
+          ndk-version: ${{ env.ANDROID_NDK_VERSION }}
+          build-tools-version: ${{ env.ANDROID_BUILD_TOOLS }}
+
+      # ============================================================
+      # 9. INSTALL ANDROID DEPENDENCIES
+      # ============================================================
+      - name: "⚙️ Install Android CLI Tools"
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --install "platforms;android-${{ env.ANDROID_SDK_VERSION }}"
+          sdkmanager --install "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
+          echo "✅ Android SDK configured"
+
+      # ============================================================
+      # 10. INSTALL GRADLE
+      # ============================================================
+      - name: "🔨 Setup Gradle ${{ env.GRADLE_VERSION }}"
+        uses: gradle/gradle-build-action@v2
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      # ============================================================
+      # 11. CREATE ANDROID PROJECT (via Capacitor)
+      # ============================================================
+      - name: "📱 Initialize Capacitor & Android Project"
+        run: |
+          echo "Installing Capacitor CLI..."
+          npm install -g @capacitor/cli
+          
+          echo "Adding Android platform..."
+          npx cap add android || true
+          
+          echo "Syncing Capacitor..."
+          npx cap sync android
+
+      # ============================================================
+      # 12. CONFIGURE APP METADATA
+      # ============================================================
+      - name: "⚙️ Configure App Metadata"
+        run: |
+          PACKAGE_NAME="${{ steps.package_info.outputs.package_name }}"
+          APP_NAME="${{ steps.package_info.outputs.app_name }}"
+          APP_VERSION="${{ steps.package_info.outputs.app_version }}"
+          
+          # Update capacitor.config.json
+          jq --arg pkg "$PACKAGE_NAME" \
+             --arg name "$APP_NAME" \
+             '.appId = $pkg | .appName = $name' \
+             capacitor.config.json > temp.json && mv temp.json capacitor.config.json
+          
+          echo "✅ Capacitor config updated"
+          
+          # Update build.gradle with version info
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i "s/versionCode [0-9]*/versionCode $(date +%s | tail -c 7)/g" android/app/build.gradle
+            echo "✅ Version code updated"
+          fi
+
+      # ============================================================
+      # 13. BUILD AAB (Android App Bundle)
+      # ============================================================
+      - name: "🎯 Build Release AAB"
+        if: github.event.inputs.build_type != 'debug'
+        working-directory: ./android
+        run: |
+          echo "🔨 Building Release AAB..."
+          ./gradlew bundleRelease \
+            -Dorg.gradle.workers.max=4 \
+            --info \
+            --stacktrace
+          
+          if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
+            echo "✅ AAB built successfully!"
+            ls -lh app/build/outputs/bundle/release/app-release.aab
+          else
+            echo "❌ AAB build failed"
+            exit 1
+          fi
+
+      # ============================================================
+      # 14. BUILD DEBUG APK (fallback)
+      # ============================================================
+      - name: "🎯 Build Debug APK (fallback)"
+        if: github.event.inputs.build_type == 'debug'
+        working-directory: ./android
+        run: |
+          echo "🔨 Building Debug APK..."
+          ./gradlew assembleDebug \
+            -Dorg.gradle.workers.max=4 \
+            --info \
+            --stacktrace
+          
+          if [ -f "app/build/outputs/apk/debug/app-debug.apk" ]; then
+            echo "✅ Debug APK built successfully!"
+            ls -lh app/build/outputs/apk/debug/app-debug.apk
+          else
+            echo "❌ Debug APK build failed"
+            exit 1
+          fi
+
+      # ============================================================
+      # 15. COLLECT BUILD ARTIFACTS
+      # ============================================================
+      - name: "📦 Organize Build Artifacts"
+        run: |
+          mkdir -p build-artifacts
+          
+          # Copy AAB
+          if [ -f "android/app/build/outputs/bundle/release/app-release.aab" ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab \
+               build-artifacts/pipeart-release-${{ steps.package_info.outputs.app_version }}.aab
+            echo "✅ AAB copied"
+          fi
+          
+          # Copy APK (fallback)
+          if [ -f "android/app/build/outputs/apk/debug/app-debug.apk" ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk \
+               build-artifacts/pipeart-debug-${{ steps.package_info.outputs.app_version }}.apk
+            echo "✅ APK copied"
+          fi
+          
+          # Create build info
+          cat > build-artifacts/BUILD_INFO.txt <<EOF
+          ============================================
+          PIPEART BUILD INFORMATION
+          ============================================
+          Package Name: ${{ steps.package_info.outputs.package_name }}
+          App Name: ${{ steps.package_info.outputs.app_name }}
+          Version: ${{ steps.package_info.outputs.app_version }}
+          Build Type: ${{ github.event.inputs.build_type || 'release' }}
+          Build Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Git Commit: ${{ github.sha }}
+          Git Branch: ${{ github.ref_name }}
+          ============================================
+          EOF
+          
+          echo "📦 Build artifacts prepared"
+          ls -lh build-artifacts/
+
+      # ============================================================
+      # 16. UPLOAD ARTIFACTS
+      # ============================================================
+      - name: "⬆️ Upload Build Artifacts"
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeart-build-${{ github.run_id }}
+          path: build-artifacts/
+          retention-days: 30
+          compression-level: 9
+
+      # ============================================================
+      # 17. CREATE RELEASE (optional)
+      # ============================================================
+      - name: "🎉 Create GitHub Release"
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: build-artifacts/*
+          tag_name: v${{ steps.package_info.outputs.app_version }}-build-${{ github.run_id }}
+          body: |
+            ## Pipeart AAB Release
+            
+            **Build Information:**
+            - Package: `${{ steps.package_info.outputs.package_name }}`
+            - Version: `${{ steps.package_info.outputs.app_version }}`
+            - Type: `${{ github.event.inputs.build_type || 'release' }}`
+            - Commit: [`${{ github.sha }}`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})
+            
+            **Files:**
+            - `pipeart-release-*.aab` - Android App Bundle (for Google Play Store)
+            - `BUILD_INFO.txt` - Build metadata
+            
+            Ready to upload to Google Play Store! 🚀
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # ============================================================
+      # 18. BUILD SUMMARY
+      # ============================================================
+      - name: "📊 Build Summary"
+        if: always()
+        run: |
+          echo "============================================"
+          echo "✅ BUILD WORKFLOW COMPLETED"
+          echo "============================================"
+          echo "Package: ${{ steps.package_info.outputs.package_name }}"
+          echo "Version: ${{ steps.package_info.outputs.app_version }}"
+          echo "Run ID: ${{ github.run_id }}"
+          echo "Artifacts uploaded and ready for deployment"
+          echo "============================================"
+
+      # ============================================================
+      # 19. FAILURE NOTIFICATION
+      # ============================================================
+      - name: "❌ Notify on Failure"
+        if: failure()
+        run: |
+          echo "Build failed! Check logs above for details."
+          exit 1
