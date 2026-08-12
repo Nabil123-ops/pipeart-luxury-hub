@@ -49,43 +49,14 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.35s" }}>
             <Link
               to="/shop"
-              className="btn-luxe inline-block px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] transition"
-              style={{
-                backgroundColor: "#D4AF37",
-                color: "#0a0a0a",
-                border: "1px solid #D4AF37",
-                boxShadow: "0 0 30px rgba(212,175,55,0.35)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#0a0a0a";
-                e.currentTarget.style.color = "#D4AF37";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#D4AF37";
-                e.currentTarget.style.color = "#0a0a0a";
-              }}
+              className="btn-luxe relative inline-block !border !border-[#D4AF37] !bg-[#D4AF37] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] !text-black shadow-[0_0_30px_rgba(212,175,55,0.35)] transition-colors duration-300 hover:!bg-black hover:!text-[#D4AF37]"
             >
               Explore the Collection
             </Link>
             <Link
               to="/category/$slug"
               params={{ slug: "custom-installation" }}
-              className="btn-luxe inline-block px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] transition"
-              style={{
-                backgroundColor: "transparent",
-                color: "#D4AF37",
-                border: "1px solid rgba(212,175,55,0.5)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#D4AF37";
-                e.currentTarget.style.color = "#0a0a0a";
-                e.currentTarget.style.borderColor = "#D4AF37";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "transparent";
-                e.currentTarget.style.color = "#D4AF37";
-                e.currentTarget.style.borderColor = "rgba(212,175,55,0.5)";
-              }}
+              className="btn-luxe relative inline-block !border !border-[#D4AF37]/50 !bg-black px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] !text-[#D4AF37] transition-colors duration-300 hover:!border-[#D4AF37] hover:!bg-[#D4AF37] hover:!text-black"
             >
               Create Custom Piece
             </Link>
