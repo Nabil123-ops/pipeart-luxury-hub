@@ -49,14 +49,43 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.35s" }}>
             <Link
               to="/shop"
-              className="btn-luxe border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-black shadow-gold-glow transition hover:bg-black hover:text-gold"
+              className="btn-luxe inline-block px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] transition"
+              style={{
+                backgroundColor: "#D4AF37",
+                color: "#0a0a0a",
+                border: "1px solid #D4AF37",
+                boxShadow: "0 0 30px rgba(212,175,55,0.35)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#0a0a0a";
+                e.currentTarget.style.color = "#D4AF37";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#D4AF37";
+                e.currentTarget.style.color = "#0a0a0a";
+              }}
             >
               Explore the Collection
             </Link>
             <Link
               to="/category/$slug"
               params={{ slug: "custom-installation" }}
-              className="btn-luxe gold-sweep border border-gold/50 bg-black/20 px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground transition hover:border-gold hover:bg-gold hover:text-black"
+              className="btn-luxe inline-block px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] transition"
+              style={{
+                backgroundColor: "transparent",
+                color: "#D4AF37",
+                border: "1px solid rgba(212,175,55,0.5)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#D4AF37";
+                e.currentTarget.style.color = "#0a0a0a";
+                e.currentTarget.style.borderColor = "#D4AF37";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+                e.currentTarget.style.color = "#D4AF37";
+                e.currentTarget.style.borderColor = "rgba(212,175,55,0.5)";
+              }}
             >
               Create Custom Piece
             </Link>
