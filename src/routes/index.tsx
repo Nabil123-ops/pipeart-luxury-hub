@@ -47,11 +47,18 @@ function Home() {
             {s?.hero_subtitle ?? "Handcrafted pipe lighting and statement installations, forged for spaces that demand presence."}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.35s" }}>
-            <Link to="/shop" className="btn-luxe border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-black shadow-gold-glow transition hover:bg-transparent hover:text-gold">
+            <Link
+              to="/shop"
+              className="btn-luxe border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-black shadow-gold-glow transition hover:bg-black hover:text-gold"
+            >
               Explore the Collection
             </Link>
-            <Link to="/category/$slug" params={{ slug: "custom-installation" }} className="btn-luxe gold-sweep border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground hover:border-gold hover:text-gold">
-              Commission a Piece
+            <Link
+              to="/category/$slug"
+              params={{ slug: "custom-installation" }}
+              className="btn-luxe gold-sweep border border-gold/50 bg-black/20 px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-foreground transition hover:border-gold hover:bg-gold hover:text-black"
+            >
+              Create Custom Piece
             </Link>
           </div>
         </div>
