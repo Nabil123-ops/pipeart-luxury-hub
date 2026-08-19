@@ -143,9 +143,10 @@ function ProductPage() {
           </div>
           <button
             onClick={() => { add({ id: p.id, slug: p.slug, name: p.name, price: Number(p.price), image_url: p.image_url }, qty); nav({ to: "/checkout" }); }}
-            className="mt-3 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] hover:border-gold hover:text-gold"
+            disabled={!p.in_stock}
+            className="mt-3 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] hover:border-gold hover:text-gold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-inherit"
           >
-            Buy Now — Cash on Delivery
+            {p.in_stock ? "Buy Now — Cash on Delivery" : "Sold Out"}
           </button>
 
           <ul className="mt-10 grid gap-2 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
