@@ -6,7 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Banknote, Copy, MessageCircle } from "lucide-react";
-import whishLogo from "@/assets/whish-logo.png.asset.json";
+import whishLogo from "@/assets/whish-logo.png";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
