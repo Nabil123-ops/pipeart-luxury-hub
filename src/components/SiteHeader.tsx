@@ -69,7 +69,7 @@ export function SiteHeader() {
       <div className="pa-wrap pa-bar pa-glass">
         <Link to="/" className="pa-brand" onClick={() => setPanel(null)}>
           <span>
-            <img src="/brand/logo.jpg" alt="" width="108" height="108" />
+            <img src="/brand/lamp-mark.webp" alt="" width="168" height="194" />
           </span>
           Pipes by Fady
         </Link>

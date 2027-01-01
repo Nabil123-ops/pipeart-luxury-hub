@@ -236,17 +236,11 @@
 .pa-brand span {
   width: 40px;
   height: 48px;
-  position: relative;
-  overflow: hidden;
 }
 .pa-brand img {
-  position: absolute;
-  max-width: none;
-  width: 119px;
-  height: 119px;
-  top: -17px;
-  left: -40px;
-  mix-blend-mode: screen;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .pa-tools {
   justify-self: end;
@@ -1041,9 +1035,6 @@
 }
 .pa-links a {
   font-weight: 500;
-}
-.pa-brand img {
-  mask-image: radial-gradient(ellipse 24% 30% at 50% 39%, black 45%, transparent 92%);
 }
 .pa-circle,
 .pa-glass,
