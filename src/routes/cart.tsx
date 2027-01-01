@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { ProductImage } from "@/components/ProductImage";
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Bag — Pipeart" }] }),
@@ -9,46 +9,92 @@ export const Route = createFileRoute("/cart")({
 });
 
 function Cart() {
-  const { items, remove, setQty, subtotal } = useCart();
-
-  if (items.length === 0) {
-    return (
-      <div className="mx-auto max-w-2xl px-6 py-32 text-center">
-        <h1 className="font-display text-4xl">Your bag is empty</h1>
-        <p className="mt-4 text-sm text-muted-foreground">Discover sculpted lighting forged for spaces that matter.</p>
-        <Link to="/shop" className="mt-8 inline-block border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-background hover:bg-transparent hover:text-gold">Browse the collection</Link>
-      </div>
-    );
-  }
-
+  const { items, remove, setQty, subtotal, count } = useCart();
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16">
-      <h1 className="mb-12 font-display text-4xl">Your Bag</h1>
-      <div className="space-y-6">
-        {items.map((i) => (
-          <div key={i.id} className="flex items-center gap-6 border-b border-border pb-6">
-            <div className="h-24 w-24 flex-shrink-0 overflow-hidden bg-secondary">
-              <ProductImage src={i.image_url} alt={i.name} className="h-full w-full object-cover" />
+    <div className="pa-detail">
+      <div className="pa-wrap pa-bag">
+        <nav className="pa-trail">
+          <Link to="/shop">
+            <ArrowLeft size={16} /> Continue shopping
+          </Link>
+        </nav>
+        {!items.length ? (
+          <section className="pa-state">
+            <ShoppingBag size={38} strokeWidth={1.2} className="text-gold" />
+            <h1>Your bag is empty</h1>
+            <p>Discover sculpted lighting forged for spaces that matter.</p>
+            <Link className="pa-btn pa-gold" to="/shop">
+              Browse the collection <ArrowRight size={16} />
+            </Link>
+          </section>
+        ) : (
+          <>
+            <div className="pa-heading">
+              <h1>Your Bag</h1>
+              <span>
+                {count} {count === 1 ? "piece" : "pieces"}
+              </span>
             </div>
-            <div className="flex-1">
-              <h3 className="font-display text-lg">{i.name}</h3>
-              <p className="text-sm text-muted-foreground">${Number(i.price).toFixed(2)}</p>
+            <div className="pa-bag-layout">
+              <div>
+                {items.map((item) => (
+                  <article key={item.id} className="pa-line">
+                    <Link className="pa-line-photo" to="/product/$slug" params={{ slug: item.slug }}>
+                      <ProductImage
+                        src={item.image_url}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </Link>
+                    <div className="pa-line-info">
+                      <h2>
+                        <Link to="/product/$slug" params={{ slug: item.slug }}>
+                          {item.name}
+                        </Link>
+                      </h2>
+                      <span>${Number(item.price).toFixed(2)} each</span>
+                      <div className="pa-quantity">
+                        <div role="group" aria-label={`Quantity of ${item.name}`}>
+                          <button
+                            aria-label="Decrease quantity"
+                            disabled={item.quantity === 1}
+                            onClick={() => setQty(item.id, item.quantity - 1)}
+                          >
+                            <Minus size={15} />
+                          </button>
+                          <output>{item.quantity}</output>
+                          <button
+                            aria-label="Increase quantity"
+                            onClick={() => setQty(item.id, item.quantity + 1)}
+                          >
+                            <Plus size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="pa-line-end">
+                      <span>${(Number(item.price) * item.quantity).toFixed(2)}</span>
+                      <button aria-label={`Remove ${item.name}`} onClick={() => remove(item.id)}>
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <aside className="pa-glass pa-totals">
+                <h2>Order summary</h2>
+                <div>
+                  <span>Subtotal</span>
+                  <strong>${subtotal.toFixed(2)}</strong>
+                </div>
+                <p>Cash on delivery · Pay at your door</p>
+                <Link className="pa-btn pa-gold" to="/checkout">
+                  Checkout <ArrowRight size={17} />
+                </Link>
+              </aside>
             </div>
-            <div className="flex items-center border border-border">
-              <button onClick={() => setQty(i.id, i.quantity - 1)} className="px-3 py-2">−</button>
-              <span className="w-8 text-center text-sm">{i.quantity}</span>
-              <button onClick={() => setQty(i.id, i.quantity + 1)} className="px-3 py-2">+</button>
-            </div>
-            <div className="w-24 text-right font-display">${(Number(i.price) * i.quantity).toFixed(2)}</div>
-            <button onClick={() => remove(i.id)} className="text-muted-foreground hover:text-destructive"><Trash2 size={16} /></button>
-          </div>
-        ))}
-      </div>
-      <div className="mt-12 flex flex-col items-end gap-4">
-        <div className="text-sm text-muted-foreground">Subtotal</div>
-        <div className="font-display text-4xl text-gold">${subtotal.toFixed(2)}</div>
-        <p className="text-[11px] uppercase tracking-[0.3em] text-muted-foreground">Cash on delivery · Pay at your door</p>
-        <Link to="/checkout" className="border border-gold bg-gold px-10 py-4 text-[11px] uppercase tracking-[0.35em] text-background hover:bg-transparent hover:text-gold">Checkout</Link>
+          </>
+        )}
       </div>
     </div>
   );

@@ -2,9 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategories, useProducts } from "@/lib/queries";
 import { PieceCard } from "@/components/PieceCard";
 import { z } from "zod";
-import { useState, useEffect } from "react";
+import { X, Search, ArrowUpDown, ChevronDown } from "lucide-react";
 
-const search = z.object({ q: z.string().optional(), cat: z.string().optional() });
+const search = z.object({
+  q: z.string().optional(),
+  cat: z.string().optional(),
+  sort: z.string().optional(),
+});
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => search.parse(s),
@@ -22,43 +26,101 @@ export const Route = createFileRoute("/shop")({
 });
 
 function Shop() {
-  const { q, cat } = Route.useSearch();
+  const { q, cat, sort } = Route.useSearch();
   const { data: cats } = useCategories();
-  const catObj = cats?.find((c) => c.slug === cat);
-  const { data: products, isLoading } = useProducts({ categoryId: catObj?.id, search: q });
-  const [localQ, setLocalQ] = useState(q ?? "");
+  const category = cats?.find((c) => c.slug === cat);
+  const { data, isLoading, isError, refetch } = useProducts({ categoryId: category?.id, search: q });
   const nav = Route.useNavigate();
-  useEffect(() => { setLocalQ(q ?? ""); }, [q]);
-
+  const pieces = [...(data ?? [])];
+  if (sort === "low") pieces.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === "high") pieces.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === "stock") pieces.sort((a, b) => Number(b.in_stock) - Number(a.in_stock));
   return (
     <div className="pa-wrap pa-catalog">
-      <div className="mb-12 text-center">
-        <span className="text-[11px] uppercase tracking-[0.4em] text-gold">The Collection</span>
-        <h1 className="mt-3 font-display text-5xl md:text-6xl">Shop All</h1>
+      <div className="pa-shop-top">
+        <div>
+          <p className="pa-kicker">The collection</p>
+          <h1>{category?.name || "Shop All"}</h1>
+        </div>
+        <form
+          key={q}
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const query = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+            nav({ search: { q: query || undefined, cat, sort } });
+          }}
+        >
+          <input
+            defaultValue={q ?? ""}
+            name="q"
+            type="search"
+            placeholder="Search pieces..."
+            aria-label="Search pieces"
+          />
+          <button aria-label="Find pieces">
+            <Search size={18} />
+          </button>
+        </form>
       </div>
-
-      <form onSubmit={(e) => { e.preventDefault(); nav({ search: { q: localQ || undefined, cat } }); }}
-        className="mx-auto mb-10 flex max-w-xl items-center gap-2 border border-border px-4 py-3">
-        <input value={localQ} onChange={(e) => setLocalQ(e.target.value)} aria-label="Search pieces" placeholder="Search pieces..." className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-        <button className="text-[11px] uppercase tracking-[0.3em] text-gold">Search</button>
-      </form>
-
-      <div className="mb-10 flex flex-wrap justify-center gap-2">
-        <Link to="/shop" search={{ q }} className={`border px-4 py-2 text-[10px] uppercase tracking-[0.3em] ${!cat ? "border-gold text-gold" : "border-border text-muted-foreground hover:text-foreground"}`}>All</Link>
+      <nav className="pa-filters" aria-label="Categories">
+        <Link to="/shop" search={{ q, sort }} data-selected={!cat}>
+          All
+        </Link>
         {cats?.map((c) => (
-          <Link key={c.id} to="/shop" search={{ q, cat: c.slug }} className={`border px-4 py-2 text-[10px] uppercase tracking-[0.3em] ${cat === c.slug ? "border-gold text-gold" : "border-border text-muted-foreground hover:text-foreground"}`}>
+          <Link key={c.id} to="/shop" search={{ q, sort, cat: c.slug }} data-selected={cat === c.slug}>
             {c.name}
           </Link>
         ))}
+      </nav>
+      <div className="pa-results">
+        <div role="status">
+          {isLoading
+            ? "Loading…"
+            : isError
+              ? "Unavailable"
+              : pieces.length + " " + (pieces.length === 1 ? "piece" : "pieces")}
+          {q && (
+            <Link to="/shop" search={{ cat, sort }} aria-label="Clear search">
+              <span>{q}</span>
+              <X size={14} />
+            </Link>
+          )}
+        </div>
+        <label>
+          <ArrowUpDown size={15} />
+          <select
+            aria-label="Sort by"
+            value={sort ?? ""}
+            onChange={(e) => nav({ search: { cat, q, sort: e.target.value || undefined } })}
+          >
+            <option value="">Newest first</option>
+            <option value="stock">In stock first</option>
+            <option value="low">Price, low first</option>
+            <option value="high">Price, high first</option>
+          </select>
+          <ChevronDown size={15} />
+        </label>
       </div>
-
-      {isLoading ? (
-        <p className="text-center text-sm text-muted-foreground">Loading...</p>
-      ) : !products || products.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">No pieces match. The atelier is preparing something new.</p>
+      {isError ? (
+        <div className="pa-state">
+          <p>We couldn’t load these pieces.</p>
+          <button className="pa-btn pa-glass" onClick={() => refetch()}>
+            Try again
+          </button>
+        </div>
+      ) : !isLoading && !pieces.length ? (
+        <div className="pa-state">
+          <p>No pieces match. The atelier is preparing something new.</p>
+          <Link className="pa-btn pa-glass" to="/shop" search={{}}>
+            View all pieces
+          </Link>
+        </div>
       ) : (
-        <div className="pa-grid">
-          {products.map((piece) => <PieceCard key={piece.id} piece={piece}/>)}
+        <div className="pa-grid" aria-busy={isLoading}>
+          {isLoading
+            ? Array.from({ length: 4 }, (_, i) => <div key={i} className="pa-picture" />)
+            : pieces.map((piece) => <PieceCard key={piece.id} piece={piece} />)}
         </div>
       )}
     </div>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 255" fill="none">
+ <defs>
+  <radialGradient id="light">
+   <stop stop-color="#ffe5a2" stop-opacity=".53"/>
+   <stop offset=".21" stop-color="#e4b34d" stop-opacity=".23"/>
+   <stop offset=".53" stop-color="#e4b34d" stop-opacity=".08"/>
+   <stop offset="1" stop-color="#e4b34d" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="metal">
+   <stop stop-color="#74562b"/><stop offset=".23" stop-color="#ffe5a2"/>
+   <stop offset=".52" stop-color="#c79844"/><stop offset=".87" stop-color="#684b25"/>
+   <stop offset="1" stop-color="#f2ce7b"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2=".9">
+   <stop stop-color="#ffe8ad" stop-opacity=".36"/><stop offset=".32" stop-color="#deb04d" stop-opacity=".04"/>
+   <stop offset=".84" stop-color="#deb04d" stop-opacity=".12"/><stop offset="1" stop-color="#ffe5a2" stop-opacity=".4"/>
+  </linearGradient>
+  <g id="drop">
+   <path d="M0 -285V-24" stroke="url(#metal)" stroke-width="1.2"/>
+   <path d="M0 -285V-24" stroke="#ebc770" stroke-opacity=".76"/>
+   <circle cy="10" r="68" fill="url(#light)"/>
+   <path d="M-5-8C-5 3-16 8-16 21a16 16 0 0 0 32 0C16 8 5 3 5-8Z" fill="url(#glass)" stroke="url(#metal)" stroke-width="1.1"/>
+   <path d="M-1-7L-5 23L0 11L5 23L1-7" stroke="#ffde7f" stroke-width="3" stroke-opacity=".35"/>
+   <path d="M-1-7L-5 23L0 11L5 23L1-7" stroke="#fff2c9" stroke-linejoin="round" stroke-width="1.1"/>
+   <path d="M-9 11Q-15 19-11 26M10 13L12 17" stroke="#fff5d9" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".68"/>
+   <path d="M-7-20H7V-7H-7zM-3-24H3V-21H-3z" fill="url(#metal)"/>
+   <path d="M-7-11H7M-7-9H7M-7-17H7" stroke="#23180d" stroke-opacity=".7"/>
+  </g>
+ </defs>
+ <use href="#drop" transform="translate(43 91) scale(.86)"/>
+ <use href="#drop" transform="translate(104 157) scale(1.25)"/>
+ <use href="#drop" transform="translate(166 59) scale(.7)"/>
+</svg>

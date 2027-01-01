@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useProduct, useSettings } from "@/lib/queries";
+import { useProduct, useSettings, useProducts } from "@/lib/queries";
+import { PieceCard } from "@/components/PieceCard";
 import { ProductImage } from "@/components/ProductImage";
 import { CinematicViewer } from "@/components/CinematicViewer";
 import { useCart } from "@/lib/cart";
@@ -12,6 +13,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Maximize2,
+  Share2,
   Banknote,
   Globe2,
   MessageCircle,
@@ -94,6 +96,18 @@ function Piece({ slug }: { slug: string }) {
   const message = encodeURIComponent(
     `Hello, I’d like to ask about ${p.name} at https://pipeart.shop/product/${p.slug}`,
   );
+  async function sharePiece() {
+    try {
+      if (navigator.share) await navigator.share({ title: p?.name, url: window.location.href });
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success("Link copied");
+      }
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        toast.error("Couldn’t share. Copy the link from the address bar.");
+    }
+  }
   const addPiece = (checkout: boolean) => {
     if (!p.in_stock) return;
     add({ id: p.id, slug: p.slug, name: p.name, price: Number(p.price), image_url: p.image_url }, qty);
@@ -119,6 +133,10 @@ function Piece({ slug }: { slug: string }) {
               </Link>
             </>
           )}
+          <button className="pa-share pa-glass" aria-label="Share piece" onClick={sharePiece}>
+            <Share2 size={16} />
+            <span>Share</span>
+          </button>
         </nav>
         <div className="pa-layout">
           <section className="pa-gallery" aria-label="Product photos">
@@ -192,7 +210,7 @@ function Piece({ slug }: { slug: string }) {
             <h1>{p.name}</h1>
             <div className="pa-price">
               <span>${Number(p.price).toFixed(2)}</span>
-              <small>{p.in_stock ? "In stock" : "Sold out"}</small>
+              <small data-in-stock={p.in_stock}>{p.in_stock ? "In stock" : "Sold out"}</small>
             </div>
             {p.description && <p className="pa-notes">{p.description}</p>}
             {p.in_stock ? (
@@ -249,6 +267,7 @@ function Piece({ slug }: { slug: string }) {
             </div>
           </section>
         </div>
+        {p.category_id && <MorePieces categoryId={p.category_id} slug={p.slug} />}
       </div>
       {lightbox && gallery.length > 0 && (
         <dialog
@@ -267,5 +286,26 @@ function Piece({ slug }: { slug: string }) {
         </dialog>
       )}
     </div>
+  );
+}
+
+function MorePieces({ categoryId, slug }: { categoryId: string; slug: string }) {
+  const { data } = useProducts({ categoryId });
+  const pieces = data?.filter((piece) => piece.slug !== slug).slice(0, 4);
+  if (!pieces?.length) return null;
+  return (
+    <section className="pa-block pa-related">
+      <div className="pa-heading">
+        <h2>From the same collection</h2>
+        <Link to="/shop">
+          Shop all <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      <div className="pa-grid">
+        {pieces.map((piece) => (
+          <PieceCard key={piece.id} piece={piece} />
+        ))}
+      </div>
+    </section>
   );
 }

@@ -34,7 +34,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
@@ -160,7 +160,21 @@ function RootComponent() {
           <SiteFooter />
         </div>
         <WhatsAppFloat />
-        <Toaster theme="dark" position="top-center" />
+        <Toaster
+          theme="dark"
+          position="top-center"
+          offset={{ top: 140 }}
+          mobileOffset={{ top: 112 }}
+          toastOptions={{
+            style: {
+              background: "rgb(12 12 12 / .88)",
+              backdropFilter: "blur(20px)",
+              border: "1px solid oklch(0.82 0.13 85 / .35)",
+              borderRadius: "20px",
+              color: "var(--foreground)",
+            },
+          }}
+        />
       </CartProvider>
     </QueryClientProvider>
   );

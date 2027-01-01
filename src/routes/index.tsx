@@ -1,9 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useCategories, useProducts, useSettings } from "@/lib/queries";
 import { ProductImage } from "@/components/ProductImage";
 import { PieceCard } from "@/components/PieceCard";
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Lightbulb } from "lucide-react";
+import { LampStudy } from "@/components/LampStudy";
+import { ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,67 +32,24 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const hydrated = useHydrated();
   const { data: cats } = useCategories();
   const { data: products, isLoading, isError, refetch } = useProducts();
   const { data: settings } = useSettings();
-  const [lit, setLit] = useState(true);
   const featured = products?.filter((piece) => piece.featured);
   const selection = (featured?.length ? featured : products)?.slice(0, 8);
 
   return (
     <div className="pa-home">
-      <section className="pa-hero" data-lit={lit}>
-        <div className="pa-art">
-          <img
-            src="/brand/atelier.webp"
-            width="1536"
-            height="1024"
-            alt="A seated figure sculpted from iron pipes with a glowing filament bulb for a head"
-            fetchPriority="high"
-          />
-        </div>
-        <div className="pa-wrap pa-intro">
-          <div className="pa-copy">
-            <p className="pa-kicker">Handcrafted in Beirut</p>
-            <h1>
-              Sculpted Steel.
-              <br /> <em>Living Light.</em>
-            </h1>
-            <p className="pa-description">
-              {settings?.hero_subtitle ||
-                "Industrial pipe lamps and bespoke steel installations, crafted by hand in Lebanon."}
-            </p>
-            <div className="pa-ctas">
-              <Link className="pa-btn pa-gold" to="/shop">
-                Shop collection <ArrowRight size={17} />
-              </Link>
-              <Link
-                className="pa-btn pa-glass"
-                to="/category/$slug"
-                params={{ slug: "custom-installation" }}
-              >
-                Custom work <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </div>
-          <button
-            role="switch"
-            aria-label="Lamp light"
-            aria-checked={lit}
-            className="pa-glass pa-light"
-            onClick={() => setLit(!lit)}
-          >
-            <Lightbulb size={17} /> <span>Light {lit ? "on" : "off"}</span>
-            <i />
-          </button>
-        </div>
-      </section>
-
+      <LampStudy subtitle={hydrated ? settings?.hero_subtitle : undefined} />
       <div className="pa-wrap">
         {(isLoading || isError || !!selection?.length) && (
           <section className="pa-block">
             <div className="pa-heading">
-              <h2>{featured?.length ? "Featured pieces" : "Latest pieces"}</h2>
+              <div>
+                <p className="pa-kicker">Atelier selection</p>
+                <h2>{featured?.length ? "Featured pieces" : "Latest pieces"}</h2>
+              </div>
               <Link to="/shop">
                 Shop all <ArrowUpRight size={16} />
               </Link>
@@ -114,7 +71,10 @@ function Home() {
         {!!cats?.length && (
           <section className="pa-block">
             <div className="pa-heading">
-              <h2>Collections</h2>
+              <div>
+                <p className="pa-kicker">Explore by style</p>
+                <h2>Collections</h2>
+              </div>
             </div>
             <div className="pa-collections">
               {cats.map((c, i) => {

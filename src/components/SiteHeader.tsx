@@ -2,7 +2,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
-
 import { useSettings } from "@/lib/queries";
 
 function Navigation() {
@@ -26,6 +25,7 @@ export function SiteHeader() {
   const phone = (settings?.contact_whatsapp || settings?.contact_phone)?.replace(/\D/g, "");
   const navigate = useNavigate();
   const location = useRouterState({ select: (state) => state.location.href });
+  const home = useRouterState({ select: (state) => state.location.pathname === "/" });
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -54,6 +54,7 @@ export function SiteHeader() {
   return (
     <header
       className="pa-header"
+      data-home={home}
       ref={header}
       onKeyDown={(event) => {
         if (event.key === "Escape" && panel) {
@@ -63,7 +64,7 @@ export function SiteHeader() {
       }}
     >
       <div className="pa-offer">35% DISCOUNT ON ALL</div>
-      <div className="pa-wrap pa-bar">
+      <div className="pa-wrap pa-bar pa-glass">
         <Link to="/" className="pa-brand" onClick={() => setPanel(null)}>
           <span>
             <img src="/brand/logo.jpg" alt="" width="108" height="108" />
@@ -84,11 +85,12 @@ export function SiteHeader() {
           </button>
           <Link
             to="/cart"
-            className="pa-circle"
+            className="pa-circle pa-bag-link"
             aria-label={`Bag, ${count} items`}
             onClick={() => setPanel(null)}
           >
             <ShoppingBag />
+            <b>Bag</b>
             {count > 0 && <span>{count}</span>}
           </Link>
           <button
