@@ -9,14 +9,34 @@ type Props = {
   height?: number;
   priority?: boolean;
   sizes?: string;
+  ambient?: boolean;
+  onLoad?: () => void;
 };
 
-export function ProductImage({ src, alt, className, width = 1200, height = 1200, priority, sizes }: Props) {
+export function ProductImage({
+  src,
+  alt,
+  className,
+  width = 1200,
+  height = 1200,
+  priority,
+  sizes,
+  ambient,
+  onLoad,
+}: Props) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    resolveImage(src).then((u) => { if (active) setUrl(u); });
-    return () => { active = false; };
+    resolveImage(src)
+      .then((u) => {
+        if (active) setUrl(u);
+      })
+      .catch(() => {
+        if (active) setUrl(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [src]);
 
   if (!url) {
@@ -31,18 +51,22 @@ export function ProductImage({ src, alt, className, width = 1200, height = 1200,
     );
   }
   return (
-    <img
-      src={url}
-      alt={alt}
-      title={alt}
-      className={className}
-      width={width}
-      height={height}
-      sizes={sizes}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      // @ts-expect-error - valid HTML attribute, not yet in React types in all versions
-      fetchpriority={priority ? "high" : "auto"}
-    />
+    <>
+      {ambient && <img src={url} alt="" aria-hidden className="pa-ambient" decoding="async" />}
+      <img
+        src={url}
+        alt={alt}
+        title={alt}
+        className={className}
+        width={width}
+        height={height}
+        sizes={sizes}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        onLoad={onLoad}
+        onError={() => setUrl(null)}
+        fetchPriority={priority ? "high" : "auto"}
+      />
+    </>
   );
 }

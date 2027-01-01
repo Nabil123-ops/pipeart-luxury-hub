@@ -1,10 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useProduct } from "@/lib/queries";
+import { useProduct, useSettings } from "@/lib/queries";
 import { ProductImage } from "@/components/ProductImage";
+import { CinematicViewer } from "@/components/CinematicViewer";
 import { useCart } from "@/lib/cart";
 import { toast } from "sonner";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Maximize2,
+  Banknote,
+  Globe2,
+  MessageCircle,
+  ShoppingBag,
+  Minus,
+  Plus,
+} from "lucide-react";
 
 export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => {
@@ -13,7 +27,10 @@ export const Route = createFileRoute("/product/$slug")({
     return {
       meta: [
         { title: `${name} — Handcrafted Pipe Art Lebanon | Pipeart.shop` },
-        { name: "description", content: `${name} — luxury handcrafted pipe-art lighting from Pipeart Lebanon. Made in Beirut, shipped worldwide. Cash on delivery available.` },
+        {
+          name: "description",
+          content: `${name} — luxury handcrafted pipe-art lighting from Pipeart Lebanon. Made in Beirut, shipped worldwide. Cash on delivery available.`,
+        },
         { property: "og:title", content: `${name} — Pipeart Lebanon` },
         { property: "og:description", content: `${name} — handcrafted in Lebanon by Pipeart.` },
         { property: "og:url", content: url },
@@ -27,158 +44,228 @@ export const Route = createFileRoute("/product/$slug")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
-  const { data: p, isLoading } = useProduct(slug);
+  return <Piece key={slug} slug={slug} />;
+}
+
+function Piece({ slug }: { slug: string }) {
+  const { data: p, isLoading, isError, refetch } = useProduct(slug);
+  const { data: settings } = useSettings();
   const { add } = useCart();
+  const navigate = useNavigate();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
-  const nav = useNavigate();
-
-  const gallery = useMemo<string[]>(() => {
-    if (!p) return [];
-    const extra = ((p as unknown as { images?: string[] }).images ?? []).filter(Boolean);
-    const all = [p.image_url, ...extra].filter((x): x is string => !!x);
-    return Array.from(new Set(all));
-  }, [p]);
-
-  useEffect(() => { setActive(0); }, [slug]);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!lightbox) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(false);
-      if (e.key === "ArrowRight") setActive((i) => (i + 1) % Math.max(gallery.length, 1));
-      if (e.key === "ArrowLeft") setActive((i) => (i - 1 + gallery.length) % Math.max(gallery.length, 1));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox, gallery.length]);
+    const viewer = dialog.current;
+    if (lightbox && viewer) {
+      viewer.showModal();
+      return () => viewer.close();
+    }
+  }, [lightbox]);
 
-  if (isLoading) return <div className="p-20 text-center text-muted-foreground">Loading...</div>;
-  if (!p) return <div className="p-20 text-center">Not found. <Link to="/shop" className="text-gold">Back to shop</Link></div>;
+  if (isLoading)
+    return (
+      <div className="pa-wrap pa-state" role="status">
+        Loading piece…
+      </div>
+    );
+  if (!p)
+    return (
+      <div className="pa-wrap pa-state">
+        <h1>{isError ? "Couldn’t load this piece" : "Piece not found"}</h1>
+        {isError && (
+          <button className="pa-btn pa-glass" onClick={() => refetch()}>
+            Try again
+          </button>
+        )}
+        <Link className="pa-btn pa-gold" to="/shop">
+          Back to shop
+        </Link>
+      </div>
+    );
 
-  const next = () => setActive((i) => (i + 1) % Math.max(gallery.length, 1));
-  const prev = () => setActive((i) => (i - 1 + gallery.length) % Math.max(gallery.length, 1));
-  const cover = gallery[active] ?? p.image_url;
+  const gallery = [...new Set([p.image_url, ...(p.images ?? [])].filter((s): s is string => !!s))];
+  const index = active < gallery.length ? active : 0;
+  const move = (step: number) => setActive((index + step + gallery.length) % gallery.length);
+  const raw = settings?.contact_whatsapp || settings?.contact_phone;
+  const message = encodeURIComponent(
+    `Hello, I’d like to ask about ${p.name} at https://pipeart.shop/product/${p.slug}`,
+  );
+  const addPiece = (checkout: boolean) => {
+    if (!p.in_stock) return;
+    add({ id: p.id, slug: p.slug, name: p.name, price: Number(p.price), image_url: p.image_url }, qty);
+    if (checkout) navigate({ to: "/checkout" });
+    else
+      toast.success(`Added ${p.name} to your bag`, {
+        action: { label: "View bag", onClick: () => navigate({ to: "/cart" }) },
+      });
+  };
 
   return (
-    <>
-      <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        {/* GALLERY */}
-        <div className="animate-fade-up">
-          <div className="group relative aspect-[4/5] overflow-hidden bg-secondary frame-luxe">
-            <button
-              type="button"
-              onClick={() => setLightbox(true)}
-              className="block h-full w-full cursor-zoom-in"
-              aria-label="Open full-size image"
-            >
-              <ProductImage
-                key={cover}
-                src={cover}
-                alt={p.name}
-                priority
-                className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 animate-fade-in"
-              />
-            </button>
-            {gallery.length > 1 && (
-              <>
-                <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 border border-gold/40 bg-background/60 p-2 text-gold opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-gold hover:text-background">
-                  <ChevronLeft size={18} />
-                </button>
-                <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 border border-gold/40 bg-background/60 p-2 text-gold opacity-0 backdrop-blur transition group-hover:opacity-100 hover:bg-gold hover:text-background">
-                  <ChevronRight size={18} />
-                </button>
-                <div className="absolute bottom-3 right-3 border border-gold/40 bg-background/70 px-2 py-1 text-[10px] uppercase tracking-[0.3em] text-gold backdrop-blur">
-                  {active + 1} / {gallery.length}
-                </div>
-              </>
-            )}
-          </div>
-
-          {gallery.length > 1 && (
-            <div className="mt-4 grid grid-cols-5 gap-3 sm:grid-cols-6">
-              {gallery.map((src, i) => (
-                <button
-                  key={src}
-                  onClick={() => setActive(i)}
-                  className={`aspect-square overflow-hidden bg-secondary transition ${i === active ? "ring-2 ring-gold shadow-[0_0_20px_-6px_hsl(var(--gold)/0.6)]" : "opacity-70 hover:opacity-100"}`}
-                  aria-label={`View photo ${i + 1}`}
-                >
-                  <ProductImage src={src} alt={`${p.name} — photo ${i + 1}`} className="h-full w-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* DETAILS */}
-        <div className="flex flex-col justify-center animate-fade-up" style={{ animationDelay: "120ms" }}>
+    <div className="pa-detail">
+      <div className="pa-wrap">
+        <nav aria-label="Breadcrumb" className="pa-trail">
+          <Link to="/shop">
+            <ArrowLeft size={16} /> All pieces
+          </Link>
           {p.categories && (
-            <Link to="/category/$slug" params={{ slug: p.categories.slug }} className="text-[11px] uppercase tracking-[0.4em] text-gold story-link">
-              {p.categories.name}
-            </Link>
-          )}
-          <h1 className="mt-4 font-display text-5xl leading-tight">{p.name}</h1>
-          <div className="mt-3 h-px w-16 bg-gold/60" />
-          <p className="mt-5 font-display text-3xl text-gold">${Number(p.price).toFixed(2)}</p>
-          {p.description && <p className="mt-8 text-sm leading-relaxed text-muted-foreground">{p.description}</p>}
-
-          <div className="mt-10 flex items-center gap-4">
-            <div className="flex items-center border border-border">
-              <button onClick={() => setQty(Math.max(1, qty - 1))} className="px-4 py-3 text-lg hover:text-gold">−</button>
-              <span className="w-10 text-center">{qty}</span>
-              <button onClick={() => setQty(qty + 1)} className="px-4 py-3 text-lg hover:text-gold">+</button>
-            </div>
-            <button
-              onClick={() => {
-                add({ id: p.id, slug: p.slug, name: p.name, price: Number(p.price), image_url: p.image_url }, qty);
-                toast.success(`Added ${p.name} to your bag`);
-              }}
-              disabled={!p.in_stock}
-              className="flex-1 border border-gold bg-gold px-8 py-4 text-[11px] uppercase tracking-[0.35em] text-black transition hover:bg-transparent hover:text-gold disabled:opacity-50"
-            >
-              {p.in_stock ? "Add to Bag" : "Sold Out"}
-            </button>
-          </div>
-          <button
-            onClick={() => { add({ id: p.id, slug: p.slug, name: p.name, price: Number(p.price), image_url: p.image_url }, qty); nav({ to: "/checkout" }); }}
-            disabled={!p.in_stock}
-            className="mt-3 border border-border px-8 py-4 text-[11px] uppercase tracking-[0.35em] hover:border-gold hover:text-gold disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-inherit"
-          >
-            {p.in_stock ? "Buy Now — Cash on Delivery" : "Sold Out"}
-          </button>
-
-          <ul className="mt-10 grid gap-2 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-            <li>· Handcrafted in Beirut, Lebanon</li>
-            <li>· Cash on delivery available</li>
-            <li>· Ships worldwide on request</li>
-          </ul>
-        </div>
-      </div>
-
-      {/* LIGHTBOX */}
-      {lightbox && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 animate-fade-in" onClick={() => setLightbox(false)}>
-          <button className="absolute right-6 top-6 text-gold hover:scale-110 transition" onClick={() => setLightbox(false)} aria-label="Close">
-            <X size={28} />
-          </button>
-          {gallery.length > 1 && (
             <>
-              <button onClick={(e) => { e.stopPropagation(); prev(); }} className="absolute left-6 top-1/2 -translate-y-1/2 text-gold hover:scale-110 transition">
-                <ChevronLeft size={40} />
-              </button>
-              <button onClick={(e) => { e.stopPropagation(); next(); }} className="absolute right-6 top-1/2 -translate-y-1/2 text-gold hover:scale-110 transition">
-                <ChevronRight size={40} />
-              </button>
+              <ChevronRight size={13} />
+              <Link to="/category/$slug" params={{ slug: p.categories.slug }}>
+                {p.categories.name}
+              </Link>
             </>
           )}
-          <div className="max-h-[90vh] max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
-            <ProductImage key={cover} src={cover} alt={p.name} className="max-h-[90vh] max-w-[90vw] object-contain animate-scale-in" />
-            <div className="mt-3 text-center text-[11px] uppercase tracking-[0.3em] text-gold">{p.name} — {active + 1} / {gallery.length}</div>
-          </div>
+        </nav>
+        <div className="pa-layout">
+          <section className="pa-gallery" aria-label="Product photos">
+            <div className="pa-stage">
+              <button
+                className="pa-expand"
+                aria-label="Open full-size image"
+                disabled={!gallery.length}
+                onClick={() => setLightbox(true)}
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+                }}
+                onTouchCancel={() => {
+                  touch.current = null;
+                }}
+                onTouchEnd={(e) => {
+                  if (!touch.current || gallery.length < 2) return;
+                  const dx = e.changedTouches[0].clientX - touch.current.x;
+                  const dy = e.changedTouches[0].clientY - touch.current.y;
+                  touch.current = null;
+                  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) move(dx < 0 ? 1 : -1);
+                }}
+              >
+                <ProductImage
+                  key={gallery[index]}
+                  src={gallery[index]}
+                  alt={p.name}
+                  priority
+                  ambient
+                  className="pa-cover"
+                />
+                {!!gallery.length && (
+                  <span className="pa-glass pa-zoom">
+                    <Maximize2 size={18} />
+                  </span>
+                )}
+              </button>
+              {gallery.length > 1 && (
+                <div className="pa-pager pa-glass">
+                  <button aria-label="Previous photo" onClick={() => move(-1)}>
+                    <ChevronLeft size={17} />
+                  </button>
+                  <span aria-live="polite">
+                    {index + 1} / {gallery.length}
+                  </span>
+                  <button aria-label="Next photo" onClick={() => move(1)}>
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              )}
+            </div>
+            {gallery.length > 1 && (
+              <div className="pa-thumbs">
+                {gallery.map((src, i) => (
+                  <button
+                    key={src}
+                    aria-label={`View photo ${i + 1}`}
+                    aria-pressed={index === i}
+                    onClick={() => setActive(i)}
+                  >
+                    <ProductImage src={src} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="pa-glass pa-order">
+            <p className="pa-kicker">Made in Beirut</p>
+            <h1>{p.name}</h1>
+            <div className="pa-price">
+              <span>${Number(p.price).toFixed(2)}</span>
+              <small>{p.in_stock ? "In stock" : "Sold out"}</small>
+            </div>
+            {p.description && <p className="pa-notes">{p.description}</p>}
+            {p.in_stock ? (
+              <>
+                <div className="pa-quantity">
+                  <span>Quantity</span>
+                  <div role="group" aria-label="Quantity">
+                    <button
+                      aria-label="Decrease quantity"
+                      disabled={qty === 1}
+                      onClick={() => setQty(qty - 1)}
+                    >
+                      <Minus size={15} />
+                    </button>
+                    <output>{qty}</output>
+                    <button aria-label="Increase quantity" onClick={() => setQty(qty + 1)}>
+                      <Plus size={15} />
+                    </button>
+                  </div>
+                </div>
+                <button className="pa-btn pa-gold" onClick={() => addPiece(false)}>
+                  <ShoppingBag size={17} /> Add to bag
+                  {qty > 1 && ` · $${(Number(p.price) * qty).toFixed(2)}`}
+                </button>
+                <button className="pa-btn pa-glass" onClick={() => addPiece(true)}>
+                  Buy now <ArrowRight size={16} />
+                </button>
+              </>
+            ) : (
+              <Link className="pa-btn pa-gold" to="/shop">
+                Explore other pieces <ArrowRight size={16} />
+              </Link>
+            )}
+            <div className="pa-service">
+              <span>
+                <Banknote /> Cash on delivery available
+              </span>
+              <span>
+                <Globe2 /> Worldwide shipping on request
+              </span>
+              {raw ? (
+                <a
+                  href={`https://wa.me/${raw.replace(/\D/g, "")}?text=${message}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle /> Ask about this piece <ArrowUpRight />
+                </a>
+              ) : (
+                <Link to="/contact">
+                  <MessageCircle /> Ask about this piece <ArrowUpRight />
+                </Link>
+              )}
+            </div>
+          </section>
         </div>
+      </div>
+      {lightbox && gallery.length > 0 && (
+        <dialog
+          ref={dialog}
+          aria-label="Product gallery"
+          className="pa-dialog"
+          onCancel={() => setLightbox(false)}
+        >
+          <CinematicViewer
+            images={gallery}
+            index={index}
+            onIndexChange={setActive}
+            title={p.name}
+            onClose={() => setLightbox(false)}
+          />
+        </dialog>
       )}
-    </>
+    </div>
   );
 }

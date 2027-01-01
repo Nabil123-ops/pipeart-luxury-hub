@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCategoryBySlug, useProducts, useSubcategories } from "@/lib/queries";
-import { ProductImage } from "@/components/ProductImage";
+import { PieceCard } from "@/components/PieceCard";
 
 export const Route = createFileRoute("/category/$slug")({
   head: ({ params }) => {
@@ -29,7 +29,7 @@ function CategoryPage() {
   const { data: products } = useProducts({ categoryId: cat?.id, subcategoryId: subId });
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16">
+    <div className="pa-wrap pa-catalog">
       <Link to="/shop" className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground hover:text-gold">← All Collections</Link>
       <div className="mt-6 text-center animate-fade-up">
         <span className="text-[11px] uppercase tracking-[0.4em] text-gold">Collection</span>
@@ -46,16 +46,8 @@ function CategoryPage() {
         </div>
       )}
 
-      <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products?.map((p, i) => (
-          <Link key={p.id} to="/product/$slug" params={{ slug: p.slug }} className="group animate-fade-up" style={{ animationDelay: `${i * 50}ms` }}>
-            <div className="aspect-[3/4] overflow-hidden bg-secondary">
-              <ProductImage src={p.image_url} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-            </div>
-            <h3 className="mt-4 font-display text-lg transition group-hover:text-gold">{p.name}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">${Number(p.price).toFixed(2)}</p>
-          </Link>
-        ))}
+      <div className="mt-12 pa-grid">
+        {products?.map((piece) => <PieceCard key={piece.id} piece={piece}/>)}
         {products && products.length === 0 && <p className="col-span-full text-center text-sm text-muted-foreground">No pieces in this collection yet.</p>}
       </div>
     </div>

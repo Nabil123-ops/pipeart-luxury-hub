@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./atelier.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -236,6 +237,3 @@ html { scroll-behavior: smooth; }
   .animate-aurora, .animate-breathe, .animate-tilt, .animate-marquee, .animate-orbit,
   .animate-spin-slow, .animate-spin-slower, .shimmer-gold, .text-gold-foil { animation: none !important; }
 }
-
-
-

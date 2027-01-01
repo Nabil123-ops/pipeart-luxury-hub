@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCategories, useProducts } from "@/lib/queries";
-import { ProductImage } from "@/components/ProductImage";
+import { PieceCard } from "@/components/PieceCard";
 import { z } from "zod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const search = z.object({ q: z.string().optional(), cat: z.string().optional() });
 
@@ -28,9 +28,10 @@ function Shop() {
   const { data: products, isLoading } = useProducts({ categoryId: catObj?.id, search: q });
   const [localQ, setLocalQ] = useState(q ?? "");
   const nav = Route.useNavigate();
+  useEffect(() => { setLocalQ(q ?? ""); }, [q]);
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16">
+    <div className="pa-wrap pa-catalog">
       <div className="mb-12 text-center">
         <span className="text-[11px] uppercase tracking-[0.4em] text-gold">The Collection</span>
         <h1 className="mt-3 font-display text-5xl md:text-6xl">Shop All</h1>
@@ -38,7 +39,7 @@ function Shop() {
 
       <form onSubmit={(e) => { e.preventDefault(); nav({ search: { q: localQ || undefined, cat } }); }}
         className="mx-auto mb-10 flex max-w-xl items-center gap-2 border border-border px-4 py-3">
-        <input value={localQ} onChange={(e) => setLocalQ(e.target.value)} placeholder="Search pieces..." className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+        <input value={localQ} onChange={(e) => setLocalQ(e.target.value)} aria-label="Search pieces" placeholder="Search pieces..." className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
         <button className="text-[11px] uppercase tracking-[0.3em] text-gold">Search</button>
       </form>
 
@@ -56,16 +57,8 @@ function Shop() {
       ) : !products || products.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground">No pieces match. The atelier is preparing something new.</p>
       ) : (
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((p) => (
-            <Link key={p.id} to="/product/$slug" params={{ slug: p.slug }} className="group">
-              <div className="aspect-[3/4] overflow-hidden bg-secondary">
-                <ProductImage src={p.image_url} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-              </div>
-              <h3 className="mt-4 font-display text-lg group-hover:text-gold">{p.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">${Number(p.price).toFixed(2)}</p>
-            </Link>
-          ))}
+        <div className="pa-grid">
+          {products.map((piece) => <PieceCard key={piece.id} piece={piece}/>)}
         </div>
       )}
     </div>
