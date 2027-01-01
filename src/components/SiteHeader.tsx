@@ -63,7 +63,9 @@ export function SiteHeader() {
         }
       }}
     >
-      <div className="pa-offer">35% DISCOUNT ON ALL</div>
+      <div className="pa-offer">
+        <p><strong>35%</strong> <span>DISCOUNT ON ALL</span></p>
+      </div>
       <div className="pa-wrap pa-bar pa-glass">
         <Link to="/" className="pa-brand" onClick={() => setPanel(null)}>
           <span>

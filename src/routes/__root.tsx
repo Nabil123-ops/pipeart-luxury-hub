@@ -163,8 +163,8 @@ function RootComponent() {
         <Toaster
           theme="dark"
           position="top-center"
-          offset={{ top: 140 }}
-          mobileOffset={{ top: 112 }}
+          offset={{ top: "calc(var(--pa-header-bottom) + 14px)" }}
+          mobileOffset={{ top: "calc(var(--pa-header-bottom) + 11px)" }}
           toastOptions={{
             style: {
               background: "rgb(12 12 12 / .88)",
